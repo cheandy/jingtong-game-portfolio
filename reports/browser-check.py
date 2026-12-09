@@ -106,10 +106,16 @@ async def main():
             await page.wait_for_function("!document.fullscreenElement")
             await game.locator('button[data-action="warehouse"]').first.click()
             assert (await game.locator("#modal-root").inner_text()).strip()
+            await game.locator('#modal-root button[data-action="close"]').first.click()
+            await game.locator('button[data-action="fusion"]').first.click()
+            await game.locator('button[data-action="load-cyberpunk-example"]').click()
+            await game.locator('button[data-action="synthesize"]').click()
+            assert await game.get_by_role("heading", name="相近游戏参考").is_visible()
+            assert await game.locator(".reference-illustration").count() == 1
             await page.get_by_role("link", name="返回项目详情").click()
             assert page.url.endswith("/projects/foundry/")
             assert issues == [], issues
-            print(f"  16 direct routes, {len(checked)} linked targets, filter, lightbox, dice, storage, reload, fullscreen, return", flush=True)
+            print(f"  16 direct routes, {len(checked)} linked targets, filter, lightbox, dice, storage, reload, fullscreen, workshop, return", flush=True)
             await context.close()
 
             if channel != "msedge":

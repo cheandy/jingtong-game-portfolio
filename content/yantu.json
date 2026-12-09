@@ -22,8 +22,8 @@
   ],
   "gallery": [
     ["media/yantu/desk.webp", "工位将电脑、日程便签与手机放在同一界面。"],
-    ["media/yantu/planning.webp", "固定事件与玩家行动共用六个时间槽。"],
-    ["media/yantu/mentor.webp", "新游戏从导师与入学背景选择开始。"]
+    ["media/yantu/mentor.webp", "新游戏从选择四类导师之一开始。"],
+    ["media/yantu/start.webp", "标题页可开始新游戏、继续进度或导入存档。"]
   ],
   "archive": {
     "title": "月度时间分配与成长路径",

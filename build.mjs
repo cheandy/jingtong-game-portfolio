@@ -126,6 +126,8 @@ function card(from, p, eager = false) {
 
 const feature = byId.get(site.featured);
 const featuredDemo = projects.find(hasDemo);
+const selectedWork = projects.filter(p => p.id !== feature.id)
+  .sort((a, b) => Number(exists(b.cover)) - Number(exists(a.cover)));
 const homeTitle = feature.heroTitle ?? [feature.title];
 await page('', '', '首页', site.description, `
   <section class="home-hero" aria-labelledby="hero-title">
@@ -143,7 +145,7 @@ await page('', '', '首页', site.description, `
   </section>
   <section class="home-work" aria-labelledby="selected-title">
     <div class="section-heading"><div><p class="eyebrow">SELECTED WORK</p><h2 id="selected-title">精选作品</h2></div>${link('projects/', '全部项目', 'text-link')}</div>
-    <div class="project-grid">${projects.filter(p => p.id !== feature.id).slice(0, 4).map(p => card('', p)).join('')}</div>
+    <div class="project-grid">${selectedWork.slice(0, 4).map(p => card('', p)).join('')}</div>
   </section>
   <section class="home-links" aria-label="试玩与作者">
     <div><p class="eyebrow">PLAY</p><h2>${featuredDemo ? esc(featuredDemo.title) : '查看试玩状态'}</h2><p>${featuredDemo ? esc(featuredDemo.summary) : '浏览各作品的运行版本和体验方式。'}</p>${button('', featuredDemo ? playPage(featuredDemo) : 'play/', featuredDemo ? '浏览器试玩' : '试玩中心', 'primary')}</div>
