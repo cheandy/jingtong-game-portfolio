@@ -110,7 +110,7 @@ async def main():
             await game.locator('button[data-action="fusion"]').first.click()
             await game.locator('button[data-action="load-cyberpunk-example"]').click()
             await game.locator('button[data-action="synthesize"]').click()
-            assert await game.get_by_role("heading", name="相近游戏参考").is_visible()
+            await game.get_by_role("heading", name="相近游戏参考").wait_for()
             assert await game.locator(".reference-illustration").count() == 1
             await page.get_by_role("link", name="返回项目详情").click()
             assert page.url.endswith("/projects/foundry/")
