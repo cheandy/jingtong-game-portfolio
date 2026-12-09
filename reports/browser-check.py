@@ -43,7 +43,7 @@ async def main():
     args = cli.parse_args()
     base = args.base.rstrip("/") + "/"
     slugs = ["yantu", "scavenger", "star-chess", "foundry", "industry-research"]
-    routes = ["", "projects/", "play/", "design/", "about/", "play/foundry/"]
+    routes = ["", "projects/", "play/", "design/", "about/", "play/foundry/", "play/star-chess/"]
     routes += [f"{kind}/{slug}/" for kind in ("projects", "design") for slug in slugs]
     async with async_playwright() as playwright:
         for channel in args.channel or ["chrome", "msedge"]:
@@ -64,11 +64,13 @@ async def main():
                     response = await context.request.get(url.split("#", 1)[0])
                     assert response.ok, f"{response.status} {url}"
                     checked.add(url)
-                if route in ("", "projects/yantu/", "play/foundry/") and args.screenshots:
+                if route in ("", "projects/yantu/", "play/foundry/", "design/", "design/foundry/") and args.screenshots:
                     args.screenshots.mkdir(parents=True, exist_ok=True)
                     name = route.strip("/").replace("/", "-") or "home"
                     await page.screenshot(path=args.screenshots / f"{channel}-{name}.png", animations="disabled")
             await get(page, base, "projects/")
+            titles = await page.locator("[data-catalog] .project-card h3").all_text_contents()
+            assert titles[0] == "游戏造物局" and titles[-2:] == ["研途：三年之约", "末日拾荒者"], titles
             assert await page.locator("[data-catalog] .project-card:visible").count() == 5
             await page.get_by_role("button", name="独立游戏", exact=True).click()
             assert await page.locator("[data-catalog] .project-card:visible").count() == 2
@@ -78,6 +80,10 @@ async def main():
             assert await page.locator("[data-catalog] .project-card:visible").count() == 1
             await page.go_back()
             assert await page.locator("[data-catalog] .project-card:visible").count() == 2
+            await get(page, base, "design/foundry/")
+            assert await page.locator("#design-flow .flow-nodes li").count() == 5
+            assert await page.locator("#design-rules .design-rules > div").count() == 3
+            assert await page.locator("#design-captures [data-lightbox]").count() == 3
             await get(page, base, "projects/yantu/")
             await page.locator("[data-lightbox]").first.click()
             assert await page.get_by_role("dialog").is_visible()
@@ -115,7 +121,7 @@ async def main():
             await page.get_by_role("link", name="返回项目详情").click()
             assert page.url.endswith("/projects/foundry/")
             assert issues == [], issues
-            print(f"  16 direct routes, {len(checked)} linked targets, filter, lightbox, dice, storage, reload, fullscreen, workshop, return", flush=True)
+            print(f"  {len(routes)} direct routes, {len(checked)} linked targets, ordering, archives, filter, lightbox, dice, storage, reload, fullscreen, workshop, return", flush=True)
             await context.close()
 
             if channel != "msedge":
@@ -125,13 +131,13 @@ async def main():
                         is_mobile=size[0] < 500 or size[1] < 500,
                     )
                     page = await mobile.new_page()
-                    for route in ("", "projects/", "projects/scavenger/", "design/yantu/", "play/foundry/"):
+                    for route in ("", "projects/", "projects/scavenger/", "design/", "design/foundry/", "design/yantu/", "play/foundry/", "play/star-chess/"):
                         await get(page, base, route)
                         await ensure_layout(page)
                         if route == "" and size[0] == 390 and args.screenshots:
                             await page.screenshot(path=args.screenshots / f"{channel}-mobile.png", animations="disabled")
-                    if size == (844, 390):
-                        assert await page.frame_locator("iframe").locator('button[data-action="roll"]').first.is_visible()
+                        if route == "play/foundry/" and size == (844, 390):
+                            await page.frame_locator("iframe").locator('button[data-action="roll"]').first.wait_for()
                     await mobile.close()
                     print(f"  responsive viewport {size[0]}×{size[1]}", flush=True)
             await browser.close()

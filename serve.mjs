@@ -9,6 +9,7 @@ const port = Number(process.env.PORT ?? 4173);
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml',
+  '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm',
   '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8',
   '.pdf': 'application/pdf', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2',

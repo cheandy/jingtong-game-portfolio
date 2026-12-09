@@ -1,0 +1,14 @@
+#battle-status:not(:empty) {
+  position: fixed;
+  z-index: 10000;
+  inset: auto 1rem 1rem;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  margin: 0 auto;
+  padding: .7rem 1rem;
+  background: #101c2d;
+  border: 1px solid #829eae;
+  color: #edf5f9;
+  font: .9rem/1.5 system-ui, sans-serif;
+  pointer-events: none;
+}

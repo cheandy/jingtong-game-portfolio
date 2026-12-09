@@ -16,11 +16,10 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 }[char]));
 const json = async path => JSON.parse(await readFile(join(root, path), 'utf8'));
 const site = await json('content/site.json');
-const pages = ['yantu', 'scavenger', 'star-chess', 'foundry', 'industry-research'];
+const order = new Map(site.order.map((id, index) => [id, index]));
 const files = (await readdir(join(root, 'content'))).filter(file => file.endsWith('.json') && file !== 'site.json');
 const projects = await Promise.all(files.map(file => json(`content/${file}`)));
-projects.sort((a, b) => (pages.includes(a.id) ? pages.indexOf(a.id) : pages.length)
-  - (pages.includes(b.id) ? pages.indexOf(b.id) : pages.length));
+projects.sort((a, b) => (order.get(a.id) ?? order.size) - (order.get(b.id) ?? order.size));
 
 const byId = new Map(projects.map(p => [p.id, p]));
 if (byId.size !== projects.length || !byId.has(site.featured)) throw new Error('Check project IDs and featured project');
@@ -65,6 +64,17 @@ const header = (eyebrow, title, desc) =>
   `<header class="page-intro"><p class="eyebrow">${esc(eyebrow)}</p><h1>${esc(title)}</h1><p class="lede">${esc(desc)}</p></header>`;
 const playLink = (from, p, kind = 'primary') =>
   hasDemo(p) ? button(from, playPage(p), '开始试玩', kind) : '';
+
+function flowDiagram(design, compact = false) {
+  const steps = design.steps.map(([name, copy]) => `<li>
+    <strong>${esc(name)}</strong>${compact ? '' : `<span>${esc(copy)}</span>`}
+  </li>`).join('');
+  return `<figure class="design-flow${compact ? ' compact-flow' : ''}">
+    ${compact ? '' : `<figcaption>${esc(design.flowTitle)}</figcaption>`}
+    <ol class="flow-nodes" aria-label="${esc(design.flowTitle)}" style="--steps:${design.steps.length}">${steps}</ol>
+    ${!compact && design.feedback ? `<p class="flow-return">${esc(design.feedback)}</p>` : ''}
+  </figure>`;
+}
 
 async function page(path, group, title, desc, body, media) {
   const url = siteUrl && new URL(path, siteUrl);
@@ -126,8 +136,7 @@ function card(from, p, eager = false) {
 
 const feature = byId.get(site.featured);
 const featuredDemo = projects.find(hasDemo);
-const selectedWork = projects.filter(p => p.id !== feature.id)
-  .sort((a, b) => Number(exists(b.cover)) - Number(exists(a.cover)));
+const selectedWork = projects.filter(p => p.id !== feature.id);
 const homeTitle = feature.heroTitle ?? [feature.title];
 await page('', '', '首页', site.description, `
   <section class="home-hero" aria-labelledby="hero-title">
@@ -135,7 +144,7 @@ await page('', '', '首页', site.description, `
       <p class="eyebrow"><span class="accent-rule"></span>${esc(site.english)} <span class="eyebrow-divider"></span> 游戏设计作品集</p>
       <h1 id="hero-title">${homeTitle.map(s => `<span>${esc(s)}</span>`).join('')}</h1>
       <p class="hero-summary">${esc(feature.summary)}</p>
-      <div class="actions">${button('', projectPage(feature), '查看代表作', 'primary')}${featuredDemo ? button('', playPage(featuredDemo), '试玩游戏造物局') : button('', 'projects/', '浏览全部作品')}</div>
+      <div class="actions">${hasDemo(feature) ? playLink('', feature) : button('', 'projects/', '浏览全部作品', 'primary')}${button('', projectPage(feature), '查看代表作')}${button('', notePage(feature), '玩法图解')}</div>
       <dl class="hero-meta"><div><dt>项目类型</dt><dd>${esc(feature.type)}</dd></div><div><dt>作品状态</dt><dd>${esc(feature.status)}</dd></div><div><dt>职业方向</dt><dd>玩法与系统策划</dd></div></dl>
     </div>
     <figure class="hero-figure">
@@ -147,8 +156,8 @@ await page('', '', '首页', site.description, `
     <div class="section-heading"><div><p class="eyebrow">SELECTED WORK</p><h2 id="selected-title">精选作品</h2></div>${link('projects/', '全部项目', 'text-link')}</div>
     <div class="project-grid">${selectedWork.slice(0, 4).map(p => card('', p)).join('')}</div>
   </section>
-  <section class="home-links" aria-label="试玩与作者">
-    <div><p class="eyebrow">PLAY</p><h2>${featuredDemo ? esc(featuredDemo.title) : '查看试玩状态'}</h2><p>${featuredDemo ? esc(featuredDemo.summary) : '浏览各作品的运行版本和体验方式。'}</p>${button('', featuredDemo ? playPage(featuredDemo) : 'play/', featuredDemo ? '浏览器试玩' : '试玩中心', 'primary')}</div>
+  <section class="home-links" aria-label="策划档案与作者">
+    <div><p class="eyebrow">DESIGN ARCHIVES</p><h2>策划档案</h2><p>从玩法循环、规则和实机画面了解各项目的系统设计。</p>${link('design/', '浏览策划档案', 'text-link')}</div>
     <div><p class="eyebrow">ABOUT</p><h2>${esc(site.name)}</h2><p>${esc(site.bio)}</p>${link('about/', '关于作者', 'text-link')}</div>
   </section>`, feature.cover);
 
@@ -165,6 +174,10 @@ await page('projects/', 'projects/', '作品', '浏览全部游戏项目、玩�
 for (const p of projects) {
   const from = projectPage(p);
   const gallery = (p.gallery ?? []).filter(([file]) => exists(file));
+  const a = p.archive;
+  const design = a.design;
+  const isGame = p.category !== '行业调研';
+  const note = notePage(p);
   await page(from, 'projects/', p.title, p.summary, `
     ${link(relative(from, 'projects/'), '全部作品', 'back-link')}
     <header class="detail-hero">
@@ -176,7 +189,8 @@ for (const p of projects) {
       <div class="detail-visual">${art(from, p, true)}</div>
     </header>
     <dl class="project-facts"><div><dt>个人职责</dt><dd>${esc(p.role)}</dd></div><div><dt>版本与交付</dt><dd>${esc(p.version)}</dd></div><div><dt>开发与制作</dt><dd>${esc(p.stack)}</dd></div></dl>
-    ${p.cycle ? `<section class="case-section"><h2>核心循环</h2><ol class="cycle">${p.cycle.map(step => `<li>${esc(step)}</li>`).join('')}</ol></section>` : ''}
+    ${design && isGame ? `<section class="case-section"><h2>核心玩法</h2>${flowDiagram(design)}
+      ${link(relative(from, note + '#design-rules'), '查看规则与系统关系', 'text-link')}</section>` : ''}
     <div class="case-columns">${p.sections.map(([name, copy]) =>
       `<section class="case-section"><h2>${esc(name)}</h2><p>${esc(copy)}</p></section>`).join('')}</div>
     ${gallery.length ? `<section class="case-section"><div class="section-heading"><h2>实机截图</h2></div>
@@ -185,18 +199,33 @@ for (const p of projects) {
       <div class="actions">${playLink(from, p)}${p.related ? button(from, projectPage(byId.get(p.related)), '查看星际棋战') : button(from, notePage(p), '策划档案')}</div>
     </aside>`, p.cover);
 
-  const a = p.archive;
-  const note = notePage(p);
+  const chapters = [
+    ...(design ? [[design.flowTitle, '#design-flow'], ['规则与系统关系', '#design-rules']] : []),
+    ...(design && gallery.length ? [['实机对照', '#design-captures']] : []),
+    ...a.chapters.map(([name], index) => [name, `#chapter-${index + 1}`]),
+  ];
   await page(note, 'design/', a.title, a.summary, `
     ${link(relative(note, 'design/'), '全部策划档案', 'back-link')}
     <div class="reading-layout"><article>
       ${header(a.kind, a.title, a.summary)}
       ${p.notice ? `<p class="notice">${esc(p.notice)}</p>` : ''}
-      ${p.cycle ? `<ol class="cycle">${p.cycle.map(step => `<li>${esc(step)}</li>`).join('')}</ol>` : ''}
+      ${design ? `<section id="design-flow" class="archive-section">
+        <h2>${isGame ? '核心玩法' : '研究方法'}</h2><p>${esc(design.core)}</p>
+        ${flowDiagram(design)}
+      </section>
+      <section id="design-rules" class="archive-section">
+        <h2>规则与系统关系</h2>
+        <dl class="design-rules">${design.rules.map(([name, decision, effect]) => `<div>
+          <dt>${esc(name)}</dt><dd>${esc(decision)}</dd><dd class="design-effect"><span class="effect-mark" aria-hidden="true">↳ </span>${esc(effect)}</dd>
+        </div>`).join('')}</dl>
+      </section>` : ''}
+      ${design && gallery.length ? `<section id="design-captures" class="archive-section"><h2>实机对照</h2><div class="archive-captures">
+        ${gallery.map(([file, caption]) => `<figure><a data-lightbox href="${relative(note, file)}">${image(note, file, caption)}</a><figcaption>${esc(caption)}</figcaption></figure>`).join('')}
+      </div></section>` : ''}
       ${a.chapters.map(([name, copy], index) => `<section class="case-section" id="chapter-${index + 1}"><h2>${esc(name)}</h2><p>${esc(copy)}</p></section>`).join('')}
       <p class="source-note">依据 ${esc(a.source)}</p>
-    </article><aside class="contents"><h2>章节</h2><ul>${a.chapters.map(([name], index) =>
-      `<li>${link(`#chapter-${index + 1}`, name)}</li>`).join('')}</ul>
+    </article><aside class="contents"><h2>章节</h2><ul>${chapters.map(([name, target]) =>
+      `<li>${link(target, name)}</li>`).join('')}</ul>
       ${button(note, from, '查看项目详情')}${playLink(note, p)}</aside></div>`, p.cover);
 
   if (hasDemo(p)) {
@@ -215,6 +244,12 @@ for (const p of projects) {
         </div>
         <div class="player-notes"><div><h2>操作方法</h2><p>${esc(d.controls)}</p></div><div><h2>设备与存档</h2><p>${esc(d.compatibility)} ${esc(d.storage)}</p></div></div>
         <div class="actions">${button(play, from, '返回项目详情')}<a class="button" href="${game}" target="_blank" rel="noopener">在新标签打开 Demo</a></div>
+        ${d.credits ? `<section id="credits" class="case-section player-credits"><h2>素材与技术来源</h2>
+          ${p.notice ? `<p class="notice">${esc(p.notice)}</p>` : ''}
+          <dl>${d.credits.map(([label, copy]) => `<div><dt>${esc(label)}</dt><dd>${esc(copy)}</dd></div>`).join('')}</dl>
+          <div class="actions">${d.guideline ? link(d.guideline, '《崩坏：星穹铁道》同人创作指引', 'text-link') : ''}${d.licenses.filter(([, file]) => exists(file)).map(([label, file]) =>
+            link(relative(play, file), label, 'text-link')).join('')}</div>
+        </section>` : ''}
       </div>`, p.cover);
   }
 }
@@ -227,10 +262,16 @@ await page('play/', 'play/', '试玩中心', '通过浏览器体验已发布的�
   ${other.length ? `<section class="case-section"><h2>其他游戏项目</h2><ul class="archive-list">${other.map(p => `<li><div><strong>${esc(p.title)}</strong><p>${esc(p.availability)}</p></div>${link(relative('play/', projectPage(p)), '查看项目', 'text-link')}</li>`).join('')}</ul></section>` : ''}`, featuredDemo?.cover);
 
 await page('design/', 'design/', '策划档案', '浏览玩法规则、系统关系、数值设计和项目迭代摘要。', `
-  ${header('DESIGN ARCHIVES', '策划档案', '按项目阅读核心规则、系统关系与设计取舍。')}
-  <ul class="archive-list">${projects.map(p => `<li><div><p class="eyebrow">${esc(p.archive.kind)} <span class="eyebrow-divider"></span> ${esc(p.title)}</p>
-    <h2>${link(relative('design/', notePage(p)), p.archive.title)}</h2><p>${esc(p.archive.summary)}</p></div>
-    ${link(relative('design/', notePage(p)), '阅读全文', 'text-link')}</li>`).join('')}</ul>`);
+  ${header('DESIGN ARCHIVES', '策划档案', '从玩法循环、关键决策和实机界面了解项目设计。')}
+  <div class="archive-grid">${projects.map(p => `<article class="archive-card${p.id === feature.id ? ' archive-feature' : ''}">
+    ${p.id === feature.id ? `<a class="archive-image" href="${relative('design/', notePage(p))}" aria-label="阅读${esc(p.title)}策划档案">${art('design/', p, true)}</a>` : ''}
+    <div class="archive-card-body">
+      <p class="eyebrow">${esc(p.archive.kind)} <span class="eyebrow-divider"></span> ${esc(p.title)}</p>
+      <h2>${link(relative('design/', notePage(p)), p.archive.title)}</h2><p>${esc(p.archive.summary)}</p>
+      ${p.archive.design ? flowDiagram(p.archive.design, true) : ''}
+      ${link(relative('design/', notePage(p)), '查看策划档案', 'text-link')}
+    </div>
+  </article>`).join('')}</div>`, feature.cover);
 
 await page('about/', 'about/', '关于', '周净同的个人背景、职业方向和游戏设计工作方式。', `
   ${header(esc(site.english), site.name, site.bio)}

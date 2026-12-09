@@ -19,7 +19,25 @@ node serve.mjs
 2. 授权截图放在 `public/media/<id>/`，使用 WebP，通常不超过 1600 像素宽。更新 `cover`、`coverAlt` 和 `gallery`。替换文件可继续使用原路径。
 3. 已核准浏览器 Demo 放在 `public/demos/<id>/`。保留资源相对路径，`demo.file` 指向实际入口，填写版本、操作、兼容性与存档说明。分别验证启动、交互、资源、存档、刷新和全屏。新 Demo 使用独有的持久化键，对已经发行的试玩保留原键或提供显式迁移。
 4. 编辑 `archive.chapters` 更新网页策划档案。原始文档与联系方式只在得到明确公开授权后接入，检查文档元数据和附带图片。
-5. 运行 `node build.mjs` 和 `node serve.mjs`，检查新页面、筛选、手机布局和试玩。详情在 `projects/<id>/`，档案在 `design/<id>/`，有已批准的实物文件才会生成 `play/<id>/`。首页代表作由 `content/site.json` 的 `featured` 控制。
+5. 运行 `node build.mjs` 和 `node serve.mjs`，检查新页面、筛选、手机布局和试玩。详情在 `projects/<id>/`，档案在 `design/<id>/`，有已批准的实物文件才会生成 `play/<id>/`。在 `content/site.json` 中使用 `featured` 指定代表作，使用 `order` 定义首页、作品总览和档案顺序。
+
+## 策划档案图解
+
+`archive.design.core` 描述核心玩法。`flowTitle` 和 `steps` 生成节点与方向连接，`feedback` 说明循环如何返回上一步或重新开启。`rules` 各行由系统名、玩家决策和规则结果组成。实机对照使用同一项目中获准发布的 `gallery` 截图。
+
+## 更新《星际棋战》试玩
+
+用项目原始试玩包及官方 Pyodide 314.0.8 核心包运行：
+
+```powershell
+python tools/prepare-star-chess.py <原试玩 ZIP> <官方 Pyodide 核心包>
+node build.mjs
+node serve.mjs
+```
+
+准备脚本按原入口选择前端构建，适配相对资源地址，并复制界面实际引用的素材。战斗请求经后台线程在同源 Pyodide 运行，首次交战才加载 Python。崩铁角色图标、立绘、名称和战斗配置的来源在 Demo 下方注明。模拟器、Pyodide、CPython 与字体的许可证随试玩提供。
+
+官方运行时来源为 [Pyodide 314.0.8 发布页](https://github.com/pyodide/pyodide/releases/tag/314.0.8)。仅需其中的 `pyodide-core-314.0.8.tar.bz2`，准备脚本将验证该归档的 SHA‑256。更新原型前端后需复查编队、布阵、开战、两波结算及读档。
 
 ## 发布与自动部署
 
@@ -31,5 +49,5 @@ GitHub Pages 首选同一 Git 仓库配合 Actions。在仓库 Settings → Page
 
 - 《研途》与《末日拾荒者》公开实机截图和玩法介绍。
 - 《游戏造物局》公开 2026-11-03 离线展示版。刊发包剔除了未经单独确认的第三方参考游戏宣传图，沿用原程序的卡牌插画回退，保留玩法与参考匹配。账号服务器和数据库未进入发布目录。
-- 《星际棋战》和行业调研以非官方策划案例展示。使用站点自绘图形作为封面，原始角色美术、海报、客户端、服务端与原始报告留作备查。
+- 《星际棋战》公开非官方浏览器试玩，原包角色素材和引擎来源见试玩页。行业调研以设计流程与案例摘要展示。
 - 联系方式与原始简历留在本地。扫描依据与详细发布核查见本地 `reports/` 目录。
