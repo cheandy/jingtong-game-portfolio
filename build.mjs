@@ -149,7 +149,7 @@ await page('', '', '首页', site.description, `
     </div>
     <figure class="hero-figure">
       <div class="hero-visual">${art('', feature, true)}</div>
-      <figcaption><span>${esc(feature.english)}</span><span>${exists(feature.cover) ? '浏览器实机画面' : esc(feature.type)}</span></figcaption>
+      <figcaption><span>${esc(feature.english)}</span><span>${esc(exists(feature.cover) ? feature.captureLabel ?? '浏览器实机画面' : feature.type)}</span></figcaption>
     </figure>
   </section>
   <section class="home-work" aria-labelledby="selected-title">
@@ -193,7 +193,7 @@ for (const p of projects) {
       ${link(relative(from, note + '#design-rules'), '查看规则与系统关系', 'text-link')}</section>` : ''}
     <div class="case-columns">${p.sections.map(([name, copy]) =>
       `<section class="case-section"><h2>${esc(name)}</h2><p>${esc(copy)}</p></section>`).join('')}</div>
-    ${gallery.length ? `<section class="case-section"><div class="section-heading"><h2>实机截图</h2></div>
+    ${gallery.length ? `<section class="case-section"><div class="section-heading"><h2>实机截图</h2>${p.captureLabel ? `<p class="source-note">${esc(p.captureLabel)}</p>` : ''}</div>
       <div class="gallery">${gallery.map(([file, caption]) => `<figure><a data-lightbox href="${relative(from, file)}">${image(from, file, caption)}</a><figcaption>${esc(caption)}</figcaption></figure>`).join('')}</div></section>` : ''}
     <aside class="case-next"><div><h2>体验与延伸</h2><p>${esc(hasDemo(p) ? p.demo.controls : p.availability)}</p></div>
       <div class="actions">${playLink(from, p)}${p.related ? button(from, projectPage(byId.get(p.related)), '查看星际棋战') : button(from, notePage(p), '策划档案')}</div>
@@ -219,7 +219,7 @@ for (const p of projects) {
           <dt>${esc(name)}</dt><dd>${esc(decision)}</dd><dd class="design-effect"><span class="effect-mark" aria-hidden="true">↳ </span>${esc(effect)}</dd>
         </div>`).join('')}</dl>
       </section>` : ''}
-      ${design && gallery.length ? `<section id="design-captures" class="archive-section"><h2>实机对照</h2><div class="archive-captures">
+      ${design && gallery.length ? `<section id="design-captures" class="archive-section"><h2>实机对照</h2>${p.captureLabel ? `<p class="source-note">${esc(p.captureLabel)}</p>` : ''}<div class="archive-captures">
         ${gallery.map(([file, caption]) => `<figure><a data-lightbox href="${relative(note, file)}">${image(note, file, caption)}</a><figcaption>${esc(caption)}</figcaption></figure>`).join('')}
       </div></section>` : ''}
       ${a.chapters.map(([name, copy], index) => `<section class="case-section" id="chapter-${index + 1}"><h2>${esc(name)}</h2><p>${esc(copy)}</p></section>`).join('')}
