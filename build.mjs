@@ -148,7 +148,7 @@ const homeEntries = [
   ['projects/', '全部作品', `${projects.length} 个项目`],
   ['play/', '在线试玩', `${playable.length} 个浏览器 Demo`],
   ['design/', '策划档案', `${projects.length} 份设计案例`],
-  ['about/', '关于我', '个人背景与设计方法'],
+  ['about/', '关于我', '教育背景与项目经历'],
 ];
 await page('', '', '首页', site.description, `
   <section class="home-hero" aria-labelledby="hero-title">
@@ -285,9 +285,9 @@ await page('design/', 'design/', '策划档案', '浏览玩法规则、系统关
     </div>
   </article>`).join('')}</div>`, feature.cover);
 
-await page('about/', 'about/', '关于', '周净同的个人背景、职业方向和游戏设计工作方式。', `
-  ${header(esc(site.english), site.name, site.bio)}
-  <section class="about-layout"><div><h2>职业方向</h2><p>${esc(site.roles.join('、'))}</p><p>${esc(site.background)}</p></div>
+await page('about/', 'about/', '关于', '周净同的求职方向、教育背景和游戏项目经历。', `
+  ${header(site.english, site.name, site.aboutIntro)}
+  <section class="about-layout"><div><h2>求职方向</h2><p>${esc(site.roles.join('、'))}</p><p>${esc(site.background)}</p></div>
   <div class="about-practice">${site.workflow.map(([title, body]) => `<section class="case-section"><h2>${esc(title)}</h2><p>${esc(body)}</p></section>`).join('')}</div></section>
   <div class="actions">${button('about/', 'projects/', '浏览作品', 'primary')}${button('about/', 'design/', '查看策划档案')}</div>`);
 
