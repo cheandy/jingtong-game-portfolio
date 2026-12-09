@@ -101,7 +101,7 @@ h1, .section-heading h2, .card-info h3 { font-family: var(--display); font-weigh
 .card-info { padding: clamp(1rem, 2vw, 1.55rem); display: flex; flex-direction: column; align-items: start; flex: 1; gap: .65rem; }
 .card-info h3 { font-size: clamp(1.45rem, 2.1vw, 2rem); overflow-wrap: anywhere; }
 .card-info h3 a:hover { color: var(--accent); }
-.card-info p, .case-section p, .case-next p, .about-layout p, .player-notes p, .archive-list p:not(.eyebrow) { color: var(--muted); }
+.card-info p, .case-section p, .case-next p, .about-layout p, .player-notes p { color: var(--muted); }
 .card-meta, .detail-status { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; color: var(--muted); font-size: .86rem; }
 .status { display: inline-flex; align-items: center; gap: .43rem; border: 1px solid var(--line); padding: .15rem .5rem; font-size: .8rem; line-height: 1.45; color: var(--ink); background: var(--surface-2); }
 .status.playable { border-color: #66724a; color: var(--accent); }
@@ -160,10 +160,12 @@ h1, .section-heading h2, .card-info h3 { font-family: var(--display); font-weigh
 .lightbox figcaption { margin: .45rem .2rem; color: var(--muted); }
 .case-next { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1.2rem; margin-top: 2rem; background: var(--surface); border: 1px solid var(--line); }
 .case-next .actions { flex-shrink: 0; }
-.archive-list { list-style: none; padding: 0; border-top: 1px solid var(--line); }
-.archive-list li { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
-.archive-list h2 { font-size: clamp(1.2rem, 2.2vw, 1.6rem); margin-block: .45rem; overflow-wrap: anywhere; }
-.archive-list h2 a:hover { color: var(--accent); }
+.play-list { list-style: none; max-width: 56rem; padding: 0; border: 2px solid var(--line); background: var(--surface); box-shadow: 4px 4px 0 var(--shadow); }
+.play-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: clamp(.8rem, 2.5vw, 1.5rem); }
+.play-list li + li { border-top: 1px solid var(--line); }
+.play-list h2 { font: 400 clamp(1.3rem, 2.5vw, 2rem)/1.2 var(--display); overflow-wrap: anywhere; }
+.play-list p { margin-block-start: .4rem; color: var(--muted); font-size: .88rem; }
+.play-list .button { flex: none; }
 .reading-layout, .about-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, .40fr); align-items: start; gap: 2.1rem; }
 .reading-layout article { max-width: 57rem; }
 .reading-layout .page-intro { padding-block: .65rem 1.5rem; }
@@ -284,7 +286,6 @@ h1, .section-heading h2, .card-info h3 { font-family: var(--display); font-weigh
 @media (max-width: 420px) {
   .filter-count { margin-left: 0; }
   .archive-captures { grid-template-columns: 1fr; }
-  .archive-list li { align-items: start; flex-direction: column; gap: .2rem; }
   .player-toolbar { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) {

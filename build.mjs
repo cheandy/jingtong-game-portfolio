@@ -136,7 +136,7 @@ function card(from, p, eager = false) {
       <div class="card-meta"><span>${esc(p.type)}</span>${status(p)}</div>
       <h3>${link(relative(from, projectPage(p)), p.title)}</h3>
       <p>${esc(p.summary)}</p>${tags(p)}
-      <div class="actions">${button(from, projectPage(p), '项目详情')}${playLink(from, p)}</div>
+      <div class="actions">${button(from, projectPage(p), '项目详情')}</div>
     </div>
   </article>`;
 }
@@ -266,11 +266,12 @@ for (const p of projects) {
   }
 }
 
-const other = projects.filter(p => !hasDemo(p) && p.category !== '行业调研');
-await page('play/', 'play/', '试玩中心', '通过浏览器体验已发布的游戏 Demo，查看其他项目的运行状态。', `
-  ${header('PLAY', '试玩中心', '直接体验已发布的浏览器 Demo。')}
-  ${playable.length ? `<div class="project-grid">${playable.map(p => card('play/', p, true)).join('')}</div>` : '<p class="notice">当前没有可公开启动的浏览器 Demo。可打开项目详情查看玩法。</p>'}
-  ${other.length ? `<section class="case-section"><h2>其他游戏项目</h2><ul class="archive-list">${other.map(p => `<li><div><strong>${esc(p.title)}</strong><p>${esc(p.availability)}</p></div>${link(relative('play/', projectPage(p)), '查看项目', 'text-link')}</li>`).join('')}</ul></section>` : ''}`, featuredDemo?.cover);
+await page('play/', 'play/', '试玩中心', '在浏览器里体验作品集中的可玩游戏。', `
+  ${header('PLAY', '试玩中心', '选择游戏，在浏览器中开始试玩。')}
+  ${playable.length ? `<ul class="play-list">${playable.map(p => `<li>
+    <div><h2>${esc(p.title)}</h2><p>${esc(p.demo.version ?? p.version)}</p></div>
+    <a class="button primary" href="${relative('play/', playPage(p))}" aria-label="开始试玩${esc(p.title)}">开始试玩</a>
+  </li>`).join('')}</ul>` : '<p class="notice">当前没有可公开启动的浏览器 Demo。</p>'}`, featuredDemo?.cover);
 
 await page('design/', 'design/', '策划档案', '浏览玩法规则、系统关系、数值设计和项目迭代摘要。', `
   ${header('DESIGN ARCHIVES', '策划档案', '从玩法循环、关键决策和实机界面了解项目设计。')}

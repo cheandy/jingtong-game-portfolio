@@ -72,6 +72,7 @@ async def main():
             titles = await page.locator("[data-catalog] .project-card h3").all_text_contents()
             assert titles[0] == "游戏造物局" and titles[-2:] == ["研途：三年之约", "末日拾荒者"], titles
             assert await page.locator("[data-catalog] .project-card:visible").count() == 5
+            assert await page.locator("[data-catalog] a[href*='/play/']").count() == 0
             await page.get_by_role("button", name="独立游戏", exact=True).click()
             assert await page.locator("[data-catalog] .project-card:visible").count() == 2
             await page.reload()
@@ -89,7 +90,14 @@ async def main():
             assert await page.get_by_role("dialog").is_visible()
             await page.keyboard.press("Escape")
             assert not await page.get_by_role("dialog").is_visible()
-            await get(page, base, "play/foundry/")
+            await get(page, base, "play/")
+            assert await page.locator("main .project-card").count() == 0
+            launchers = page.locator(".play-list a")
+            assert await launchers.evaluate_all("links => links.map(a => a.getAttribute('href'))") == [
+                "foundry/", "star-chess/"
+            ]
+            await page.get_by_role("link", name="开始试玩游戏造物局").click()
+            assert page.url.endswith("/play/foundry/")
             game = page.frame_locator("iframe")
             dice = game.locator("#diceCount")
             await dice.wait_for()
@@ -131,7 +139,7 @@ async def main():
                         is_mobile=size[0] < 500 or size[1] < 500,
                     )
                     page = await mobile.new_page()
-                    for route in ("", "projects/", "projects/scavenger/", "design/", "design/foundry/", "design/yantu/", "play/foundry/", "play/star-chess/"):
+                    for route in ("", "projects/", "projects/scavenger/", "design/", "design/foundry/", "design/yantu/", "play/", "play/foundry/", "play/star-chess/"):
                         await get(page, base, route)
                         await ensure_layout(page)
                         if route == "" and size[0] == 390 and args.screenshots:
