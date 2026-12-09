@@ -19,7 +19,7 @@ node serve.mjs
 2. 授权截图放在 `public/media/<id>/`，使用 WebP，通常不超过 1600 像素宽。更新 `cover`、`coverAlt` 和 `gallery`。替换文件可继续使用原路径。
 3. 已核准浏览器 Demo 放在 `public/demos/<id>/`。保留资源相对路径，`demo.file` 指向实际入口，填写版本、操作、兼容性与存档说明。分别验证启动、交互、资源、存档、刷新和全屏。新 Demo 使用独有的持久化键，对已经发行的试玩保留原键或提供显式迁移。
 4. 编辑 `archive.chapters` 更新网页策划档案。原始文档与联系方式只在得到明确公开授权后接入，检查文档元数据和附带图片。
-5. 运行 `node build.mjs` 和 `node serve.mjs`，检查新页面、筛选、手机布局和试玩。详情在 `projects/<id>/`，档案在 `design/<id>/`，有已批准的实物文件才会生成 `play/<id>/`。在 `content/site.json` 中使用 `featured` 指定代表作，使用 `order` 定义首页、作品总览和档案顺序。
+5. 运行 `node build.mjs` 和 `node serve.mjs`，检查新页面、筛选、手机布局和试玩。详情在 `projects/<id>/`，档案在 `design/<id>/`，有已批准的实物文件才会生成 `play/<id>/`。在 `content/site.json` 中使用 `order` 定义首页作品列表、作品总览和档案顺序，使用 `featured` 指定档案头图及首页分享图。
 
 ## 策划档案图解
 

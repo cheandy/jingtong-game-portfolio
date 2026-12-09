@@ -142,7 +142,6 @@ function card(from, p, eager = false) {
 const feature = byId.get(site.featured);
 const playable = projects.filter(hasDemo);
 const featuredDemo = playable[0];
-const selectedWork = projects.filter(p => p.id !== feature.id);
 const homeEntries = [
   ['projects/', '全部作品', `${projects.length} 个项目`],
   ['play/', '在线试玩', `${playable.length} 个浏览器 Demo`],
@@ -155,23 +154,14 @@ await page('', '', '首页', site.description, `
       <p class="eyebrow"><span class="accent-rule"></span>${esc(site.name)} <span class="eyebrow-divider"></span> ${esc(site.english)}</p>
       <h1 id="hero-title"><span>游戏设计</span><span>作品集</span></h1>
       <p class="hero-summary">${esc(site.bio)}</p>
-      <nav class="home-entry" aria-label="作品集入口">
-        ${homeEntries.map(([url, label, detail]) => `<a href="${url}"><strong>${label}</strong><span>${detail}</span></a>`).join('')}
-      </nav>
     </div>
-    <article class="home-feature" aria-labelledby="home-feature-title">
-      <div class="home-feature-heading">
-        <div><p class="eyebrow">代表作</p><h2 id="home-feature-title">${link(relative('', projectPage(feature)), feature.title)}</h2></div>
-        <div class="actions">${button('', projectPage(feature), '查看项目')}${playLink('', feature)}</div>
-      </div>
-      <p class="feature-summary">${esc(feature.summary)}</p>
-      ${exists(feature.cover) ? `<div class="feature-media-label"><span>${esc(feature.mainScreenLabel ?? '实机截图')}</span><span>${esc(feature.captureLabel ?? feature.type)}</span></div>` : ''}
-      ${hasMainScreen(feature) ? mainScreenImage('', feature, 'hero-visual') : `<div class="hero-visual">${art('', feature, true)}</div>`}
-    </article>
+    <nav class="home-entry" aria-label="作品集入口">
+      ${homeEntries.map(([url, label, detail]) => `<a href="${url}"><strong>${label}</strong><span>${detail}</span></a>`).join('')}
+    </nav>
   </section>
-  <section class="home-work" aria-labelledby="selected-title">
-    <div class="section-heading"><h2 id="selected-title">更多作品</h2>${link('projects/', '全部项目', 'text-link')}</div>
-    <div class="project-grid">${selectedWork.slice(0, 4).map(p => card('', p)).join('')}</div>
+  <section class="home-work" aria-labelledby="home-work-title">
+    <div class="section-heading"><h2 id="home-work-title">作品</h2>${link('projects/', '浏览全部作品', 'text-link')}</div>
+    <div class="project-grid">${projects.map((p, index) => card('', p, index < 2)).join('')}</div>
   </section>`, feature.cover);
 
 const categories = [...new Set(projects.map(p => p.category))];
