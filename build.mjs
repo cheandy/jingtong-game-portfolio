@@ -9,6 +9,7 @@ const source = join(root, 'public');
 const staging = join(root, '.stage');
 const output = join(root, 'dist');
 const stylesheetVersion = createHash('sha256').update(await readFile(join(source, 'styles.css'))).digest('hex').slice(0, 10);
+const iconVersion = createHash('sha256').update(await readFile(join(source, 'favicon.svg'))).digest('hex').slice(0, 10);
 const preview = process.argv.includes('--preview');
 const siteUrl = process.env.SITE_URL ? new URL(process.env.SITE_URL.replace(/\/?$/, '/')) : null;
 if (siteUrl && siteUrl.protocol !== 'https:') throw new Error('SITE_URL must use HTTPS');
@@ -89,12 +90,13 @@ async function page(path, group, title, desc, body, media) {
   const navHref = target => in404 && siteUrl ? new URL(target, siteUrl).href : relative(from, target);
   const index = path === '';
   const fullTitle = index ? `${site.name}｜游戏设计作品集` : `${title}｜${site.name}`;
+  const icon = `${navHref('favicon.svg')}?v=${iconVersion}`;
   const html = `<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#121617">
+  <meta name="theme-color" content="#11151e">
   <title>${esc(fullTitle)}</title>
   <meta name="description" content="${esc(desc)}">
   <meta property="og:type" content="website">
@@ -104,7 +106,7 @@ async function page(path, group, title, desc, body, media) {
   <meta name="twitter:card" content="${metaImage ? 'summary_large_image' : 'summary'}">
   ${preview ? '<meta name="robots" content="noindex, nofollow">' : url ? `<link rel="canonical" href="${esc(url)}"><meta property="og:url" content="${esc(url)}">` : ''}
   ${metaImage ? `<meta property="og:image" content="${esc(metaImage)}">` : ''}
-  <link rel="icon" href="${navHref('favicon.svg')}" type="image/svg+xml">
+  <link rel="icon" href="${icon}" type="image/svg+xml">
   <link rel="stylesheet" href="${navHref('styles.css')}?v=${stylesheetVersion}">
   <script src="${navHref('site.js')}" defer></script>
 </head>
@@ -112,7 +114,7 @@ async function page(path, group, title, desc, body, media) {
   <a class="skip" href="#main">跳至内容</a>
   <header class="site-header">
     <div class="frame topbar">
-      <a class="brand" href="${navHref('')}" aria-label="周净同，作品集首页"><span class="brand-logo">JZ</span><span><strong>${esc(site.name)}</strong><small>游戏设计作品集</small></span></a>
+      <a class="brand" href="${navHref('')}" aria-label="周净同，作品集首页"><img class="brand-logo" src="${icon}" alt="" width="40" height="40"><span><strong>${esc(site.name)}</strong><small>游戏设计作品集</small></span></a>
       <nav aria-label="站点导航">${nav.map(([target, name]) =>
         `<a href="${navHref(target)}"${group === target ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</nav>
     </div>

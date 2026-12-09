@@ -43,6 +43,8 @@ node serve.mjs
 
 GitHub Pages 首选同一 Git 仓库配合 Actions。在仓库 Settings → Pages 将 Source 设为 GitHub Actions 后，推送到 `main` 或手动执行 Publish portfolio to GitHub Pages。`configure-pages` 提供正式域名和可能的仓库子路径，构建使用它生成 canonical、社交分享与 sitemap。排查时在 Actions 打开 build 和 deploy 日志，检查 Pages 发布来源及 `dist/index.html`。
 
+页面标题使用自托管的 Fusion Pixel 12px 简体中文比例字体。字体和随发行包提供的开放许可证位于 `public/fonts/`。正文由 CSS 中的系统字体栈渲染。 [Fusion Pixel 官方发行版](https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10)
+
 也可将静态产物部署至 Vercel、Cloudflare Pages 或 Netlify，构建命令为 `node build.mjs`，输出目录为 `dist`。部署时需确保有尾斜杠的目录索引可访问，完整的绝对站点地址可经 `SITE_URL` 指定。需要验证页面和游戏时，可运行 `python reports/browser-check.py <站点地址>`，其中测试使用 Python Playwright 和已安装的 Chrome、Edge。
 
 ## 公开范围
