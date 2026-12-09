@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
@@ -7,6 +8,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 const source = join(root, 'public');
 const staging = join(root, '.stage');
 const output = join(root, 'dist');
+const stylesheetVersion = createHash('sha256').update(await readFile(join(source, 'styles.css'))).digest('hex').slice(0, 10);
 const preview = process.argv.includes('--preview');
 const siteUrl = process.env.SITE_URL ? new URL(process.env.SITE_URL.replace(/\/?$/, '/')) : null;
 if (siteUrl && siteUrl.protocol !== 'https:') throw new Error('SITE_URL must use HTTPS');
@@ -103,7 +105,7 @@ async function page(path, group, title, desc, body, media) {
   ${preview ? '<meta name="robots" content="noindex, nofollow">' : url ? `<link rel="canonical" href="${esc(url)}"><meta property="og:url" content="${esc(url)}">` : ''}
   ${metaImage ? `<meta property="og:image" content="${esc(metaImage)}">` : ''}
   <link rel="icon" href="${navHref('favicon.svg')}" type="image/svg+xml">
-  <link rel="stylesheet" href="${navHref('styles.css')}">
+  <link rel="stylesheet" href="${navHref('styles.css')}?v=${stylesheetVersion}">
   <script src="${navHref('site.js')}" defer></script>
 </head>
 <body>
