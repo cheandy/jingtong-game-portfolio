@@ -1,0 +1,135 @@
+"""Run with Python Playwright against the built site and capture QA screenshots."""
+
+from argparse import ArgumentParser
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
+
+from playwright.async_api import async_playwright
+import asyncio
+
+
+def monitor(page):
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+    page.on("response", lambda response: errors.append(f"{response.status} {response.url}")
+            if response.status >= 400 else None)
+    return errors
+
+
+async def get(page, base, path=""):
+    response = await page.goto(urljoin(base, path), wait_until="load")
+    assert response and response.ok, path
+    assert await page.locator("h1").count() == 1, path
+
+
+async def ensure_layout(page):
+    widths = await page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
+    assert widths[0] <= widths[1] + 1, widths
+    broken = await page.locator("main img").evaluate_all("""
+        async images => {
+          images.forEach(img => { img.loading = "eager"; });
+          await Promise.all(images.map(img => img.decode().catch(() => {})));
+          return images.filter(img => !img.naturalWidth).map(img => img.src);
+        }""")
+    assert broken == [], broken
+
+
+async def main():
+    cli = ArgumentParser(description=__doc__)
+    cli.add_argument("base", nargs="?", default="http://127.0.0.1:4173/")
+    cli.add_argument("--channel", action="append", choices=["chrome", "msedge", "chromium"])
+    cli.add_argument("--screenshots", type=Path)
+    args = cli.parse_args()
+    base = args.base.rstrip("/") + "/"
+    slugs = ["yantu", "scavenger", "star-chess", "foundry", "industry-research"]
+    routes = ["", "projects/", "play/", "design/", "about/", "play/foundry/"]
+    routes += [f"{kind}/{slug}/" for kind in ("projects", "design") for slug in slugs]
+    async with async_playwright() as playwright:
+        for channel in args.channel or ["chrome", "msedge"]:
+            browser = await playwright.chromium.launch(channel=None if channel == "chromium" else channel)
+            print(f"{channel} {browser.version}", flush=True)
+            context = await browser.new_context(viewport={"width": 1440, "height": 1000})
+            page = await context.new_page()
+            issues = monitor(page)
+            checked = set()
+            for route in routes:
+                await get(page, base, route)
+                await ensure_layout(page)
+                links = await page.locator("a[href]").evaluate_all("links => links.map(a => a.href)")
+                for url in links:
+                    parsed = urlsplit(url)
+                    if parsed.netloc != urlsplit(base).netloc or url in checked:
+                        continue
+                    response = await context.request.get(url.split("#", 1)[0])
+                    assert response.ok, f"{response.status} {url}"
+                    checked.add(url)
+                if route in ("", "projects/yantu/", "play/foundry/") and args.screenshots:
+                    args.screenshots.mkdir(parents=True, exist_ok=True)
+                    name = route.strip("/").replace("/", "-") or "home"
+                    await page.screenshot(path=args.screenshots / f"{channel}-{name}.png", animations="disabled")
+            await get(page, base, "projects/")
+            assert await page.locator("[data-catalog] .project-card:visible").count() == 5
+            await page.get_by_role("button", name="独立游戏", exact=True).click()
+            assert await page.locator("[data-catalog] .project-card:visible").count() == 2
+            await page.reload()
+            assert await page.locator("[data-catalog] .project-card:visible").count() == 2
+            await page.get_by_role("button", name="团队项目", exact=True).click()
+            assert await page.locator("[data-catalog] .project-card:visible").count() == 1
+            await page.go_back()
+            assert await page.locator("[data-catalog] .project-card:visible").count() == 2
+            await get(page, base, "projects/yantu/")
+            await page.locator("[data-lightbox]").first.click()
+            assert await page.get_by_role("dialog").is_visible()
+            await page.keyboard.press("Escape")
+            assert not await page.get_by_role("dialog").is_visible()
+            await get(page, base, "play/foundry/")
+            game = page.frame_locator("iframe")
+            dice = game.locator("#diceCount")
+            await dice.wait_for()
+            assert await game.locator("#board").locator("button, [data-tile]").count() > 0
+            await game.get_by_role("button", name="稍后再看").click()
+            before = int(await dice.inner_text())
+            roll = game.locator('button[data-action="roll"]').first
+            await roll.click()
+            await game.locator("#diceCount").filter(has_text=str(before - 1)).wait_for()
+            await page.wait_for_function("""
+              n => JSON.parse(localStorage.getItem('stellar-prototype-plan-1.2'))?.dice === n
+              """, arg=before - 1, timeout=15000)
+            await page.get_by_role("button", name="重新载入").click()
+            assert int(await dice.inner_text()) == before - 1
+            await page.reload()
+            assert int(await dice.inner_text()) == before - 1
+            await page.get_by_role("button", name="全屏体验").click()
+            await page.wait_for_function("document.fullscreenElement?.matches('[data-player]')")
+            await page.get_by_role("button", name="退出全屏").click()
+            await page.wait_for_function("!document.fullscreenElement")
+            await game.locator('button[data-action="warehouse"]').first.click()
+            assert (await game.locator("#modal-root").inner_text()).strip()
+            await page.get_by_role("link", name="返回项目详情").click()
+            assert page.url.endswith("/projects/foundry/")
+            assert issues == [], issues
+            print(f"  16 direct routes, {len(checked)} linked targets, filter, lightbox, dice, storage, reload, fullscreen, return", flush=True)
+            await context.close()
+
+            if channel != "msedge":
+                for size in ((390, 844), (844, 390), (768, 1024)):
+                    mobile = await browser.new_context(
+                        viewport={"width": size[0], "height": size[1]}, has_touch=True,
+                        is_mobile=size[0] < 500 or size[1] < 500,
+                    )
+                    page = await mobile.new_page()
+                    for route in ("", "projects/", "projects/scavenger/", "design/yantu/", "play/foundry/"):
+                        await get(page, base, route)
+                        await ensure_layout(page)
+                        if route == "" and size[0] == 390 and args.screenshots:
+                            await page.screenshot(path=args.screenshots / f"{channel}-mobile.png", animations="disabled")
+                    if size == (844, 390):
+                        assert await page.frame_locator("iframe").locator('button[data-action="roll"]').first.is_visible()
+                    await mobile.close()
+                    print(f"  responsive viewport {size[0]}×{size[1]}", flush=True)
+            await browser.close()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

@@ -1,0 +1,13 @@
+/dist/
+/.stage/
+/.local/
+/.openai/
+/node_modules/
+/reports/项目清单.md
+/reports/验收报告.md
+/.env
+/.env.*
+*.log
+__pycache__/
+.DS_Store
+Thumbs.db

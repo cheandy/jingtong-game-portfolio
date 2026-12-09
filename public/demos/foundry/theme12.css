@@ -1,0 +1,6 @@
+/* 背景恢复为备份版本；保留当前卡牌材质与颜色。 */
+.celestial-atlas{display:none}
+.card{--gold:#e4c885}
+.card-art svg{filter:sepia(.65) saturate(.5)}
+.card .rarity{color:#d3c38f}
+.card .card-meta{color:#b6b493}

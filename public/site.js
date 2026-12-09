@@ -1,0 +1,80 @@
+const filterBar = document.querySelector('[data-filters]');
+
+if (filterBar) {
+  const filters = [...filterBar.querySelectorAll('[data-filter]')];
+  const cards = [...document.querySelectorAll('[data-catalog] [data-category]')];
+  const count = filterBar.querySelector('[data-count]');
+  function applyFilter() {
+    const url = new URL(location.href);
+    const requested = url.searchParams.get('type');
+    const type = filters.some(element => element.dataset.filter === requested) ? requested : '';
+    filters.forEach(element => element.setAttribute('aria-pressed', String(element.dataset.filter === type)));
+    cards.forEach(card => { card.hidden = Boolean(type && card.dataset.category !== type); });
+    count.textContent = `${cards.filter(card => !card.hidden).length} 个项目`;
+  }
+  filterBar.addEventListener('click', event => {
+    const button = event.target.closest('[data-filter]');
+    if (!button) return;
+    const url = new URL(location.href);
+    const type = button.dataset.filter;
+    if (type) url.searchParams.set('type', type);
+    else url.searchParams.delete('type');
+    if (url.href !== location.href) history.pushState(null, '', url);
+    applyFilter();
+  });
+  window.addEventListener('popstate', applyFilter);
+  applyFilter();
+  filterBar.hidden = false;
+}
+
+const lightboxLinks = document.querySelectorAll('[data-lightbox]');
+if (lightboxLinks.length && typeof HTMLDialogElement !== 'undefined') {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'lightbox';
+  dialog.setAttribute('aria-label', '查看实机截图');
+  dialog.innerHTML = '<form method="dialog"><button class="button" autofocus>关闭</button></form><figure><img alt=""><figcaption></figcaption></figure>';
+  document.body.append(dialog);
+  const image = dialog.querySelector('img');
+  const caption = dialog.querySelector('figcaption');
+  lightboxLinks.forEach(link => link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    image.src = link.href;
+    image.alt = link.querySelector('img').alt;
+    caption.textContent = image.alt;
+    dialog.showModal();
+  }));
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+  });
+}
+
+const player = document.querySelector('[data-player]');
+if (player) {
+  const fullscreen = player.querySelector('[data-fullscreen]');
+  const status = player.querySelector('[data-player-status]');
+  const frame = player.querySelector('iframe');
+  const reload = player.querySelector('[data-reload]');
+  reload.addEventListener('click', () => {
+    status.textContent = '正在重新载入';
+    frame.src = frame.src;
+  });
+  frame.addEventListener('load', () => { status.textContent = '浏览器试玩'; });
+  if (!document.fullscreenEnabled) {
+    fullscreen.hidden = true;
+    status.textContent = '可在新标签打开试玩';
+  }
+  fullscreen.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement === player) await document.exitFullscreen();
+      else await player.requestFullscreen();
+    } catch {
+      status.textContent = '此浏览器无法切换全屏，可在新标签打开试玩';
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    fullscreen.textContent = document.fullscreenElement === player ? '退出全屏' : '全屏体验';
+  });
+}
