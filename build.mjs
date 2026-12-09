@@ -138,30 +138,38 @@ function card(from, p, eager = false) {
 }
 
 const feature = byId.get(site.featured);
-const featuredDemo = projects.find(hasDemo);
+const playable = projects.filter(hasDemo);
+const featuredDemo = playable[0];
 const selectedWork = projects.filter(p => p.id !== feature.id);
-const homeTitle = feature.heroTitle ?? [feature.title];
+const homeEntries = [
+  ['projects/', '全部作品', `${projects.length} 个项目`],
+  ['play/', '在线试玩', `${playable.length} 个浏览器 Demo`],
+  ['design/', '策划档案', `${projects.length} 份设计案例`],
+  ['about/', '关于我', '个人背景与设计方法'],
+];
 await page('', '', '首页', site.description, `
   <section class="home-hero" aria-labelledby="hero-title">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="accent-rule"></span>${esc(site.english)} <span class="eyebrow-divider"></span> 游戏设计作品集</p>
-      <h1 id="hero-title">${homeTitle.map(s => `<span>${esc(s)}</span>`).join('')}</h1>
-      <p class="hero-summary">${esc(feature.summary)}</p>
-      <div class="actions">${hasDemo(feature) ? playLink('', feature) : button('', 'projects/', '浏览全部作品', 'primary')}${button('', projectPage(feature), '查看代表作')}${button('', notePage(feature), '玩法图解')}</div>
-      <dl class="hero-meta"><div><dt>项目类型</dt><dd>${esc(feature.type)}</dd></div><div><dt>作品状态</dt><dd>${esc(feature.status)}</dd></div><div><dt>职业方向</dt><dd>玩法与系统策划</dd></div></dl>
+      <p class="eyebrow"><span class="accent-rule"></span>${esc(site.name)} <span class="eyebrow-divider"></span> ${esc(site.english)}</p>
+      <h1 id="hero-title"><span>游戏设计</span><span>作品集</span></h1>
+      <p class="hero-summary">${esc(site.bio)}</p>
+      <nav class="home-entry" aria-label="作品集入口">
+        ${homeEntries.map(([url, label, detail]) => `<a href="${url}"><strong>${label}</strong><span>${detail}</span></a>`).join('')}
+      </nav>
     </div>
-    <figure class="hero-figure">
+    <article class="home-feature" aria-labelledby="home-feature-title">
+      <div class="home-feature-heading">
+        <div><p class="eyebrow">代表作</p><h2 id="home-feature-title">${link(relative('', projectPage(feature)), feature.title)}</h2></div>
+        <div class="actions">${button('', projectPage(feature), '查看项目')}${playLink('', feature)}</div>
+      </div>
+      <p class="feature-summary">${esc(feature.summary)}</p>
+      ${exists(feature.cover) ? `<div class="feature-media-label"><span>${esc(feature.mainScreenLabel ?? '实机截图')}</span><span>${esc(feature.captureLabel ?? feature.type)}</span></div>` : ''}
       ${hasMainScreen(feature) ? mainScreenImage('', feature, 'hero-visual') : `<div class="hero-visual">${art('', feature, true)}</div>`}
-      <figcaption><span>${esc(hasMainScreen(feature) ? feature.mainScreenLabel : feature.english)}</span><span>${esc(exists(feature.cover) ? feature.captureLabel ?? '浏览器实机画面' : feature.type)}</span></figcaption>
-    </figure>
+    </article>
   </section>
   <section class="home-work" aria-labelledby="selected-title">
-    <div class="section-heading"><div><p class="eyebrow">SELECTED WORK</p><h2 id="selected-title">精选作品</h2></div>${link('projects/', '全部项目', 'text-link')}</div>
+    <div class="section-heading"><h2 id="selected-title">更多作品</h2>${link('projects/', '全部项目', 'text-link')}</div>
     <div class="project-grid">${selectedWork.slice(0, 4).map(p => card('', p)).join('')}</div>
-  </section>
-  <section class="home-links" aria-label="策划档案与作者">
-    <div><p class="eyebrow">DESIGN ARCHIVES</p><h2>策划档案</h2><p>从玩法循环、规则和实机画面了解各项目的系统设计。</p>${link('design/', '浏览策划档案', 'text-link')}</div>
-    <div><p class="eyebrow">ABOUT</p><h2>${esc(site.name)}</h2><p>${esc(site.bio)}</p>${link('about/', '关于作者', 'text-link')}</div>
   </section>`, feature.cover);
 
 const categories = [...new Set(projects.map(p => p.category))];
@@ -264,7 +272,6 @@ for (const p of projects) {
   }
 }
 
-const playable = projects.filter(hasDemo);
 const other = projects.filter(p => !hasDemo(p) && p.category !== '行业调研');
 await page('play/', 'play/', '试玩中心', '通过浏览器体验已发布的游戏 Demo，查看其他项目的运行状态。', `
   ${header('PLAY', '试玩中心', '直接体验已发布的浏览器 Demo。')}
