@@ -58,6 +58,9 @@ const image = (from, file, alt, eager = false) =>
 const art = (from, p, eager = false) => exists(p.cover)
   ? image(from, p.cover, p.coverAlt, eager)
   : `<div class="case-art art-${esc(p.id)}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>`;
+const hasMainScreen = p => Boolean(p.mainScreenLabel && exists(p.cover));
+const mainScreenImage = (from, p, className) =>
+  `<a class="${className} zoom-image" data-lightbox href="${relative(from, p.cover)}" aria-label="放大查看${esc(p.mainScreenLabel)}">${art(from, p, true)}</a>`;
 const tags = p => `<ul class="tags" aria-label="玩法标签">${p.tags.map(tag => `<li>${esc(tag)}</li>`).join('')}</ul>`;
 const status = p => `<span class="status${hasDemo(p) ? ' playable' : ''}">${esc(p.status)}</span>`;
 const header = (eyebrow, title, desc) =>
@@ -148,8 +151,8 @@ await page('', '', '首页', site.description, `
       <dl class="hero-meta"><div><dt>项目类型</dt><dd>${esc(feature.type)}</dd></div><div><dt>作品状态</dt><dd>${esc(feature.status)}</dd></div><div><dt>职业方向</dt><dd>玩法与系统策划</dd></div></dl>
     </div>
     <figure class="hero-figure">
-      <div class="hero-visual">${art('', feature, true)}</div>
-      <figcaption><span>${esc(feature.english)}</span><span>${esc(exists(feature.cover) ? feature.captureLabel ?? '浏览器实机画面' : feature.type)}</span></figcaption>
+      ${hasMainScreen(feature) ? mainScreenImage('', feature, 'hero-visual') : `<div class="hero-visual">${art('', feature, true)}</div>`}
+      <figcaption><span>${esc(hasMainScreen(feature) ? feature.mainScreenLabel : feature.english)}</span><span>${esc(exists(feature.cover) ? feature.captureLabel ?? '浏览器实机画面' : feature.type)}</span></figcaption>
     </figure>
   </section>
   <section class="home-work" aria-labelledby="selected-title">
@@ -174,27 +177,34 @@ await page('projects/', 'projects/', '作品', '浏览全部游戏项目、玩�
 for (const p of projects) {
   const from = projectPage(p);
   const gallery = (p.gallery ?? []).filter(([file]) => exists(file));
+  const mainScreen = hasMainScreen(p);
+  const projectGallery = mainScreen ? gallery.filter(([file]) => file !== p.cover) : gallery;
   const a = p.archive;
   const design = a.design;
   const isGame = p.category !== '行业调研';
   const note = notePage(p);
   await page(from, 'projects/', p.title, p.summary, `
     ${link(relative(from, 'projects/'), '全部作品', 'back-link')}
-    <header class="detail-hero">
+    <header class="detail-hero${mainScreen ? ' detail-hero-screen' : ''}">
       <div><p class="eyebrow">${esc(p.english)}</p><div class="detail-status">${status(p)}<span>${esc(p.type)}</span></div>
         <h1>${esc(p.title)}</h1><p class="lede">${esc(p.summary)}</p>
         ${p.notice ? `<p class="notice">${esc(p.notice)}</p>` : ''}
         <div class="actions">${playLink(from, p)}${button(from, notePage(p), '阅读策划档案')}</div>
       </div>
-      <div class="detail-visual">${art(from, p, true)}</div>
+      ${mainScreen ? '' : `<div class="detail-visual">${art(from, p, true)}</div>`}
     </header>
+    ${mainScreen ? `<section id="main-interface" class="main-interface" aria-labelledby="main-interface-title">
+      <div class="section-heading"><h2 id="main-interface-title">${esc(p.mainScreenLabel)}</h2>
+        <p class="source-note">${p.captureLabel ? `${esc(p.captureLabel)} · ` : ''}点击图片放大</p></div>
+      ${mainScreenImage(from, p, 'main-interface-image')}
+    </section>` : ''}
     <dl class="project-facts"><div><dt>个人职责</dt><dd>${esc(p.role)}</dd></div><div><dt>版本与交付</dt><dd>${esc(p.version)}</dd></div><div><dt>开发与制作</dt><dd>${esc(p.stack)}</dd></div></dl>
     ${design && isGame ? `<section class="case-section"><h2>核心玩法</h2>${flowDiagram(design)}
       ${link(relative(from, note + '#design-rules'), '查看规则与系统关系', 'text-link')}</section>` : ''}
     <div class="case-columns">${p.sections.map(([name, copy]) =>
       `<section class="case-section"><h2>${esc(name)}</h2><p>${esc(copy)}</p></section>`).join('')}</div>
-    ${gallery.length ? `<section class="case-section"><div class="section-heading"><h2>实机截图</h2>${p.captureLabel ? `<p class="source-note">${esc(p.captureLabel)}</p>` : ''}</div>
-      <div class="gallery">${gallery.map(([file, caption]) => `<figure><a data-lightbox href="${relative(from, file)}">${image(from, file, caption)}</a><figcaption>${esc(caption)}</figcaption></figure>`).join('')}</div></section>` : ''}
+    ${projectGallery.length ? `<section class="case-section"><div class="section-heading"><h2>${mainScreen ? '更多实机截图' : '实机截图'}</h2>${p.captureLabel ? `<p class="source-note">${esc(p.captureLabel)}</p>` : ''}</div>
+      <div class="gallery${projectGallery.length === 2 ? ' gallery-pair' : ''}">${projectGallery.map(([file, caption]) => `<figure><a data-lightbox href="${relative(from, file)}">${image(from, file, caption)}</a><figcaption>${esc(caption)}</figcaption></figure>`).join('')}</div></section>` : ''}
     <aside class="case-next"><div><h2>体验与延伸</h2><p>${esc(hasDemo(p) ? p.demo.controls : p.availability)}</p></div>
       <div class="actions">${playLink(from, p)}${p.related ? button(from, projectPage(byId.get(p.related)), '查看星际棋战') : button(from, notePage(p), '策划档案')}</div>
     </aside>`, p.cover);
