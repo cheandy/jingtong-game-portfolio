@@ -29,7 +29,8 @@ if (byId.size !== projects.length || !byId.has(site.featured)) throw new Error('
 for (const p of projects) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.id)) throw new Error(`Invalid project ID: ${p.id}`);
   if (p.related && !byId.has(p.related)) throw new Error(`Unknown related project: ${p.related}`);
-  for (const path of [p.cover, p.demo?.file, ...p.gallery?.map(([file]) => file) ?? []].filter(Boolean)) {
+  const showcaseAssets = p.demo?.showcases?.flatMap(({file, poster}) => [file, poster]) ?? [];
+  for (const path of [p.cover, p.demo?.file, ...showcaseAssets, ...p.gallery?.map(([file]) => file) ?? []].filter(Boolean)) {
     if (!/^(?:media|demos)\/[a-z0-9/.-]+$/.test(path) || !path.split('/').every(part => part && part !== '.' && part !== '..')) {
       throw new Error(`Invalid asset path: ${path}`);
     }
@@ -249,6 +250,10 @@ for (const p of projects) {
     const d = p.demo;
     const play = playPage(p);
     const game = relative(play, d.file) + (d.revision ? `?v=${encodeURIComponent(d.revision)}` : '');
+    const showcases = d.showcases ?? [];
+    for (const {file, poster} of showcases) {
+      if (!exists(file) || !exists(poster)) throw new Error(`Missing showcase media: ${file} or ${poster}`);
+    }
     await page(play, 'play/', d.title ?? p.title, p.summary, `
       <div class="player-page">
         ${link(relative(play, 'play/'), '返回试玩中心', 'back-link')}
@@ -261,6 +266,15 @@ for (const p of projects) {
         </div>
         <div class="player-notes"><div><h2>操作方法</h2><p>${esc(d.controls)}</p></div><div><h2>设备与存档</h2><p>${esc(d.compatibility)} ${esc(d.storage)}</p></div></div>
         <div class="actions">${button(play, from, '返回项目详情')}<a class="button" href="${game}" target="_blank" rel="noopener">在新标签打开 Demo</a></div>
+        ${showcases.length ? `<section class="case-section" aria-labelledby="server-showcase-title">
+          <h2 id="server-showcase-title">服务版功能演示</h2>
+          <div class="player-showcases">${showcases.map(({title, description, file, poster}) => `
+            <figure><video controls playsinline preload="none" poster="${esc(relative(play, poster))}" aria-label="${esc(title)}演示视频">
+              <source src="${esc(relative(play, file))}" type="video/webm">
+              ${link(relative(play, file), `打开${title}演示视频`)}
+            </video><figcaption><h3>${esc(title)}</h3><p>${esc(description)}</p></figcaption></figure>`).join('')}
+          </div>
+        </section>` : ''}
         ${d.credits ? `<section id="credits" class="case-section player-credits"><h2>素材与技术来源</h2>
           ${p.notice ? `<p class="notice">${esc(p.notice)}</p>` : ''}
           <dl>${d.credits.map(([label, copy]) => `<div><dt>${esc(label)}</dt><dd>${esc(copy)}</dd></div>`).join('')}</dl>

@@ -59,7 +59,21 @@
     "revision": "20261126",
     "controls": "在主界面掷骰走格，查看所得卡牌。在工作台选取卡牌并搭建游戏创意。",
     "compatibility": "建议桌面 Chrome 或 Edge，手机可尝试横屏。",
-    "storage": "沿用当前浏览器的试玩存档。论坛中的作品、点赞与评论仅在当前浏览器中展示。"
+    "storage": "沿用当前浏览器的试玩存档。论坛中的作品、点赞与评论仅在当前浏览器中展示。",
+    "showcases": [
+      {
+        "title": "登录与注册",
+        "description": "原版入口带有动态骰子和轨道效果。玩家可用 UID 或昵称登录，也可注册新账号并获取专属 UID。",
+        "file": "media/foundry/server-auth.webm",
+        "poster": "media/foundry/server-auth.webp"
+      },
+      {
+        "title": "管理员后台",
+        "description": "查看运营概览、玩家、作品和评论，再处理一条示例举报并查看处理记录。",
+        "file": "media/foundry/server-admin.webm",
+        "poster": "media/foundry/server-admin.webp"
+      }
+    ]
   },
   "availability": "可在浏览器体验基于 11 月 26 日服务器部署包的新版试玩。"
 }
