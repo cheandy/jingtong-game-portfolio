@@ -35,8 +35,7 @@
   const specials = { T01: 'rune', T31: 'lens', G28: 'wind', C01: 'ring' };
   const artworkRoot = 'assets/cards-v4/';
   // Keep the cache namespace and bump the artwork revision when faces change.
-  const artworkVersion = '?v=20261126-2&amp;art=v13';
-  const thumbnailVersion = artworkVersion + '&amp;thumb=2';
+  const artworkVersion = '?v=portfolio-fast-1';
   const detailSizes = '(orientation: landscape) and (max-width: 1100px) and (max-height: 640px) and (pointer: coarse) and (any-hover: none) 196px, min(370px, 28vw)';
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const game = document.getElementById('game');
@@ -105,17 +104,17 @@
     const thumb = libraryGrid || mode === 'preview' || mode === 'candidate' || showcase || mode === 'forum-gallery' || mode === 'loot';
     const loading = (libraryGrid && libraryIndex >= 12) || mode === 'candidate' ? 'lazy' : 'eager';
     const base = artworkRoot + artwork;
-    const thumbUrl = base + '-thumb.webp' + thumbnailVersion;
+    const thumbUrl = base + '-thumb.webp' + artworkVersion;
     const standardUrl = base + '.webp' + artworkVersion;
     const webp = detail ? standardUrl + ' 420w, ' + base + '-detail.webp' + artworkVersion + ' 740w' : thumb ? thumbUrl : standardUrl;
-    const sizes = detail ? ' sizes="' + detailSizes + '"' : '';
     const fallback = base + '.jpg' + artworkVersion;
-    const preview = detail
-      ? `<img class="new-card-face card-face-low" src="${thumbUrl}" alt="" width="240" height="339" decoding="async" fetchpriority="high">`
-      : '';
     const priority = mode === 'preview' || mode === 'loot' || (libraryGrid && libraryIndex < 6)
       ? ' fetchpriority="high"' : '';
-    const picture = `${preview}<picture><source type="image/webp" srcset="${webp}"${sizes}><img class="new-card-face${detail ? ' card-face-detail' : ''}" src="${fallback}" alt="${showcase ? '' : esc(c.name)}" width="928" height="1312" draggable="false" loading="${loading}" decoding="async"${priority}></picture>`;
+    const alt = showcase ? '' : esc(c.name);
+    const picture = detail
+      ? `<img class="new-card-face card-face-low" src="${thumbUrl}" alt="" width="192" height="271" decoding="async" fetchpriority="high">
+         <picture><source type="image/webp" data-srcset="${webp}" sizes="${detailSizes}"><img class="new-card-face card-face-detail" data-src="${fallback}" alt="${alt}" width="740" height="1046" draggable="false" decoding="async"></picture>`
+      : `<picture><source type="image/webp" srcset="${webp}"><img class="new-card-face" src="${fallback}" alt="${alt}" width="928" height="1312" draggable="false" loading="${loading}" decoding="async"${priority}></picture>`;
     const face = `<span class="card-artwork-stage" style="--card-float-delay:${effect.phase}s">
         <span class="card-artwork-aura" aria-hidden="true"></span>
         <span class="card-artwork-motion">${picture}<span class="card-fx-art" aria-hidden="true" data-card-fx="${artwork}"></span></span>
@@ -139,12 +138,24 @@
       }
     }
   });
+
+  function requestDetailFace(renderedCard) {
+    const image = renderedCard?.querySelector('.card-face-detail[data-src]');
+    if (!image?.isConnected) return;
+    const source = image.previousElementSibling;
+    source.srcset = source.dataset.srcset;
+    image.src = image.dataset.src;
+    image.removeAttribute('data-src');
+  }
+
   function showLoadedFace(image) {
     if (!image.complete || !image.naturalWidth) return;
     const renderedCard = image.closest('.new-card-skin');
     if (!renderedCard) return;
     renderedCard.classList.add('has-card-face');
     if (image.matches('.card-face-detail')) renderedCard.classList.add('has-detail-face');
+    // Reuse the card-grid thumbnail and let it paint before fetching the large card face.
+    if (image.matches('.card-face-low')) requestAnimationFrame(() => requestDetailFace(renderedCard));
     inView.observe(renderedCard);
   }
   document.addEventListener('load', event => {
@@ -152,8 +163,12 @@
   }, true);
   document.addEventListener('error', event => {
     const image = event.target;
-    if (!image.matches?.('.new-card-face') || image.matches('.card-face-low')) return;
+    if (!image.matches?.('.new-card-face')) return;
     const renderedCard = image.closest('.new-card-skin');
+    if (image.matches('.card-face-low')) {
+      requestDetailFace(renderedCard);
+      return;
+    }
     const preview = renderedCard?.querySelector('.card-face-low');
     if (!preview?.naturalWidth) renderedCard?.classList.remove('has-card-face');
     // Removing the failed WebP source makes the browser request the JPEG fallback.

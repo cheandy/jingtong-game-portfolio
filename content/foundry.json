@@ -56,7 +56,7 @@
     "file": "demos/foundry/index.html",
     "title": "游戏造物局 · 浏览器试玩版",
     "version": "2026-11-26 · 基于服务器部署包",
-    "revision": "20261126",
+    "revision": "20261126-cards-2",
     "controls": "在主界面掷骰走格，查看所得卡牌。在工作台选取卡牌并搭建游戏创意。",
     "compatibility": "建议桌面 Chrome 或 Edge，手机可尝试横屏。",
     "storage": "沿用当前浏览器的试玩存档。论坛中的作品、点赞与评论仅在当前浏览器中展示。",
