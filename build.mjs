@@ -56,10 +56,10 @@ const relative = (from, to) => {
 };
 const link = (url, label, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="${esc(url)}">${esc(label)}</a>`;
 const button = (from, to, label, kind = '') => link(relative(from, to), label, `button ${kind}`);
-const image = (from, file, alt, eager = false) =>
-  `<img src="${esc(relative(from, file))}" alt="${esc(alt)}" decoding="async"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
+const image = (from, file, alt, eager = false, className = '') =>
+  `<img src="${esc(relative(from, file))}" alt="${esc(alt)}" decoding="async"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}${className ? ` class="${esc(className)}"` : ''}>`;
 const art = (from, p, eager = false) => exists(p.cover)
-  ? image(from, p.cover, p.coverAlt, eager)
+  ? image(from, p.cover, p.coverAlt, eager, p.coverTop ? 'cover-top' : '')
   : `<div class="case-art art-${esc(p.id)}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>`;
 const hasMainScreen = p => Boolean(p.mainScreenLabel && exists(p.cover));
 const mainScreenImage = (from, p, className) =>

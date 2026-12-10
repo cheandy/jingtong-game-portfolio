@@ -94,6 +94,7 @@ h1, .section-heading h2, .card-info h3 { font-family: var(--display); font-weigh
 .project-card { display: flex; flex-direction: column; min-width: 0; border: 2px solid var(--line); background: var(--surface); box-shadow: 4px 4px 0 var(--shadow); }
 .card-visual { position: relative; display: block; overflow: hidden; aspect-ratio: 2.05; background: var(--surface-2); border-bottom: 1px solid var(--line); }
 .card-visual > * { height: 100%; object-fit: cover; transition: scale 240ms ease-out; }
+.card-visual .cover-top { object-position: center top; }
 .card-visual::after { position: absolute; top: 0; right: 0; content: ""; width: 12px; height: 12px; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 100%, 66% 100%, 66% 66%, 33% 66%, 33% 33%, 0 33%); pointer-events: none; }
 @media (hover: hover) { .card-visual:hover > * { scale: 1.025; } }
 .card-info { padding: clamp(1rem, 2vw, 1.55rem); display: flex; flex-direction: column; align-items: start; flex: 1; gap: .65rem; }
