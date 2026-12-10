@@ -9,6 +9,7 @@ const source = join(root, 'public');
 const staging = join(root, '.stage');
 const output = join(root, 'dist');
 const stylesheetVersion = createHash('sha256').update(await readFile(join(source, 'styles.css'))).digest('hex').slice(0, 10);
+const scriptVersion = createHash('sha256').update(await readFile(join(source, 'site.js'))).digest('hex').slice(0, 10);
 const iconVersion = createHash('sha256').update(await readFile(join(source, 'favicon.svg'))).digest('hex').slice(0, 10);
 const preview = process.argv.includes('--preview');
 const siteUrl = process.env.SITE_URL ? new URL(process.env.SITE_URL.replace(/\/?$/, '/')) : null;
@@ -109,7 +110,7 @@ async function page(path, group, title, desc, body, media) {
   ${metaImage ? `<meta property="og:image" content="${esc(metaImage)}">` : ''}
   <link rel="icon" href="${icon}" type="image/svg+xml">
   <link rel="stylesheet" href="${navHref('styles.css')}?v=${stylesheetVersion}">
-  <script src="${navHref('site.js')}" defer></script>
+  <script src="${navHref('site.js')}?v=${scriptVersion}" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">跳至内容</a>
