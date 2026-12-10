@@ -85,7 +85,7 @@ async def main():
             backend = page.locator("[data-catalog] .project-card:visible")
             assert await backend.count() == 1
             await backend.get_by_role("link", name="项目详情").click()
-            assert await page.get_by_role("heading", name="妇儿基金会关系人维护后台").is_visible()
+            assert await page.get_by_role("heading", name="江苏省妇女儿童福利基金会关系人维护后台", exact=True).is_visible()
             assert await page.locator(".flow-nodes li").count() == 4
             await page.get_by_role("link", name="查看六张业务表的分工").click()
             assert await page.locator("#design-rules .design-rules > div").count() == 6
