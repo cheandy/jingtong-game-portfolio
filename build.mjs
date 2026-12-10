@@ -148,7 +148,7 @@ const homeEntries = [
   ['projects/', '全部作品', `${projects.length} 个项目`],
   ['play/', '在线试玩', `${playable.length} 个浏览器 Demo`],
   ['design/', '策划档案', `${projects.length} 份设计案例`],
-  ['about/', '关于我', '技能与游戏阅历'],
+  ['about/', '关于我', '个人技能与近期游玩'],
 ];
 await page('', '', '首页', site.description, `
   <section class="home-hero" aria-labelledby="hero-title">
@@ -285,16 +285,16 @@ await page('design/', 'design/', '策划档案', '浏览玩法规则、系统关
     </div>
   </article>`).join('')}</div>`, feature.cover);
 
-await page('about/', 'about/', '关于', '周净同的游戏策划技能、游戏阅历与教育背景。', `
+await page('about/', 'about/', '关于', '周净同的个人技能、近期游玩的游戏和教育背景。', `
   ${header(site.english, site.name, `求职方向为${site.roles.join('、')}。`)}
   <div class="about-layout">
     <div class="about-profile">
       <section><h2>教育背景</h2><p>${esc(site.background)}</p></section>
-      <section><h2>掌握的技能</h2><dl class="skill-list">
+      <section><h2>个人技能</h2><dl class="skill-list">
         ${site.skills.map(([title, body]) => `<div><dt>${esc(title)}</dt><dd>${esc(body)}</dd></div>`).join('')}
       </dl></section>
     </div>
-    <section><h2>游戏阅历</h2>
+    <section><h2>最近在玩</h2>
       <dl class="play-history">${site.gamesPlayed.map(([name, hours, duration]) => `<div>
         <dt>${esc(name)}</dt><dd>${esc(hours)}<span>${esc(duration)}</span></dd>
       </div>`).join('')}</dl>
