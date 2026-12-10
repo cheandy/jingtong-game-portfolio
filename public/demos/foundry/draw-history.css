@@ -1,0 +1,29 @@
+/* 底部入口：紧挨「新手指引」左侧。 */
+footer .footer-shortcuts{display:flex;align-items:center;gap:28px;flex-shrink:0}
+footer .history-shortcut{display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+footer .history-shortcut svg{width:21px;height:21px;color:#91c8ec;filter:drop-shadow(0 0 5px #6aa9fb55)}
+footer .history-shortcut:hover{color:#d9eaff}
+.history-wrap{min-height:530px}
+.history-columns,.history-entry{display:grid;grid-template-columns:65px 240px minmax(180px,1fr) 110px 135px;align-items:center;gap:17px;padding:0 16px}
+.history-columns{height:43px;color:#8faaca;font-size:16px;letter-spacing:1px;border-bottom:1px solid #6b81a855}
+.history-list{min-height:450px}
+.history-entry{height:45px;border-bottom:1px solid #7792be24;background:#1c31501c;font-size:17px}
+.history-entry:nth-child(even){background:#26365a35}
+.history-index{color:#6e89b5;font-size:14px}
+.history-time{color:#b7c8e4;font-variant-numeric:tabular-nums;font-size:16px}
+.history-card{color:#f0f3ff;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history-rarity{font-weight:700;width:76px;text-align:center;border-radius:20px;padding:5px 10px;border:1px solid}
+.history-rarity.rarity-普通{color:#9bb9e8;background:#31517b3d;border-color:#6385b466}
+.history-rarity.rarity-高级{color:#ecc886;background:#8a67333b;border-color:#b8915970}
+.history-rarity.rarity-稀有{color:#d8b5ff;background:#7655b64f;border-color:#ab8cea88}
+.history-kind{color:#95a8c8;font-size:15px}
+.history-bottom{border-top:1px solid #6980a755;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 6px 0;color:#8da6c8;font-size:16px}
+.history-pager{display:flex;align-items:center;gap:22px}
+.history-pager strong{font-size:18px;font-weight:500;color:#c8d8fc;font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
+.history-pager .secondary{font-size:17px;min-height:48px;padding:8px 16px}
+.history-pager button:disabled{opacity:.3;cursor:not-allowed}
+.history-empty{height:450px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#9cb0d2;text-align:center}
+.history-empty span{font-size:60px;color:#e8cb93}.history-empty h3{font-size:26px;color:#dae7ff;margin:5px}.history-empty p{font-size:17px}
+
+footer .guide-shortcut{display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+footer .guide-shortcut span{display:inline-flex;align-items:center;justify-content:center;order:0}

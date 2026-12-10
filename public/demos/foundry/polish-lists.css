@@ -1,0 +1,817 @@
+@charset "UTF-8";
+/* ============================================================
+   polish-lists.css — 列表类界面视觉重构层（成就/任务/称号/作品/邮件/设置/历史）
+   纯展示层：不改变原有 DOM 语义、数据与交互，全部为覆盖样式。
+   统一设计令牌：
+   --pl-* 前缀，圆角 16/12px，间距 8 的倍数，金色稀有/青色完成/灰色未达成
+   ============================================================ */
+:root{
+  --pl-gold:#e8c268;
+  --pl-gold-soft:#f4dfa8;
+  --pl-cyan:#70e6f1;
+  --pl-violet:#b08bff;
+  --pl-ink:#f1f4ff;
+  --pl-sub:#a8bad9;
+  --pl-faint:#7e92b6;
+  --pl-card:#16233fe6;
+  --pl-card-hi:#1d2e52f2;
+  --pl-line:#54709e4d;
+  --pl-r16:16px;
+  --pl-r12:12px;
+}
+
+/* ---------- A. 成就页 / 任务页：行 → 状态卡片 ---------- */
+.dialog .task-row14,
+.dialog .ach-row-v2{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:20px;
+  border:1px solid var(--pl-line);
+  border-radius:var(--pl-r16);
+  background:linear-gradient(150deg,#1a2a4bcc,#121d36e8);
+  padding:20px 24px 20px 88px;   /* 左侧留给奖章图标 */
+  margin:0 0 14px;
+  transition:transform .25s var(--pol-ease),box-shadow .25s,border-color .25s,background .25s;
+  overflow:visible;
+}
+.dialog .task-row14:hover,
+.dialog .ach-row-v2:hover{
+  background:linear-gradient(150deg,var(--pl-card-hi),#14203af2);
+  border-color:#7290c280;
+  transform:translateY(-2px);
+  box-shadow:0 10px 28px #02071799;
+}
+.dialog .task-row14:focus-within,
+.dialog .ach-row-v2:focus-within{
+  border-color:#9be8ffaa;
+  box-shadow:0 0 0 1px #9be8ff55,0 10px 28px #02071799;
+}
+/* 行选中态（点击整行，纯视觉） */
+.dialog .task-row14.pol-selected,
+.dialog .ach-row-v2.pol-selected{
+  border-color:#9be8ffb3;
+  background:linear-gradient(150deg,#20345ce6,#16243ff2);
+  box-shadow:0 0 0 1px #9be8ff40,0 10px 28px #02071799;
+}
+.dialog .task-row14.pol-selected::after,
+.dialog .ach-row-v2.pol-selected::after{
+  content:""; position:absolute; left:-1px; top:18%; bottom:18%; width:3px;
+  border-radius:0 3px 3px 0; background:linear-gradient(180deg,#9be8ff,#5eb9e4);
+  box-shadow:0 0 12px #70e6f1aa;
+}
+
+/* 奖章图标（polish-lists.js 注入 .pol-medal） */
+.pol-medal{
+  position:absolute; left:20px; top:50%; transform:translateY(-50%);
+  width:52px; height:52px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  border:1px solid #9d8a5e88;
+  background:radial-gradient(circle at 32% 26%,#3a4a72,#1a2540 72%);
+  box-shadow:inset 0 1px 0 #ffffff1f,0 4px 12px #020717a6;
+  transition:box-shadow .3s,border-color .3s,transform .3s var(--pol-spring);
+}
+.pol-medal svg{ width:26px; height:26px; opacity:.85; }
+.pol-medal svg *{ filter:none; }
+/* 状态配色：可领取=金 / 已领取=青灰 / 进行中=蓝灰 / 隐藏=紫 */
+.pol-medal[data-state="claimable"]{
+  border-color:#e8c268cc;
+  background:radial-gradient(circle at 32% 26%,#6b5a33,#2c2517 72%);
+  box-shadow:inset 0 1px 0 #ffe9b84d,0 0 18px #e8c26855,0 4px 12px #020717a6;
+  animation:polMedalGlow 2.4s ease-in-out infinite;
+}
+.pol-medal[data-state="claimed"]{
+  border-color:#70e6f199;
+  background:radial-gradient(circle at 32% 26%,#2c525c,#152733 72%);
+}
+.pol-medal[data-state="claimed"] svg{ opacity:.6; }
+.pol-medal[data-state="hidden"]{
+  border-color:#b08bff77;
+  background:radial-gradient(circle at 32% 26%,#3d3160,#1d1a35 72%);
+}
+.pol-medal[data-state="locked"]{ filter:saturate(.35); opacity:.62; }
+@keyframes polMedalGlow{
+  0%,100%{ box-shadow:inset 0 1px 0 #ffe9b84d,0 0 12px #e8c26833,0 4px 12px #020717a6; }
+  50%{ box-shadow:inset 0 1px 0 #ffe9b866,0 0 24px #e8c26866,0 4px 12px #020717a6; }
+}
+.task-row14:hover .pol-medal,.ach-row-v2:hover .pol-medal{ transform:translateY(-50%) scale(1.08); }
+
+/* 标题与描述主次排版 */
+.dialog .task-main14{ flex:1 1 auto; min-width:0; gap:6px; }
+.dialog .task-title14{
+  font-size:22px; font-weight:700; color:var(--pl-ink);
+  line-height:1.4; letter-spacing:.02em;
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
+  overflow-wrap:anywhere;
+}
+.dialog .task-copy14{
+  font-size:16px; color:var(--pl-sub); line-height:1.65; margin-top:4px;
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
+  overflow-wrap:anywhere;
+}
+/* 隐藏成就的神秘感 */
+.pol-row-mystery .task-title14{ color:#c9b8f2; letter-spacing:.08em; }
+.pol-row-mystery{ background:linear-gradient(150deg,#221d3dcc,#171430e8); border-color:#7a68ad4d; }
+
+/* 进度列：数字 + 进度条 */
+.dialog .task-progress14{
+  display:flex; flex-direction:column; align-items:flex-end; gap:8px;
+  color:#dce7fb; font-size:17px; font-weight:600; font-variant-numeric:tabular-nums;
+}
+.pol-progress{
+  display:block; width:96px; max-width:100%; flex:none; height:6px; border-radius:99px;
+  background:#0d1730; border:1px solid #4a628e66; overflow:hidden;
+}
+.pol-progress i{
+  display:block; height:100%; border-radius:99px;
+  background:linear-gradient(90deg,#5eb9e4,#9be8ff);
+  box-shadow:0 0 8px #70e6f166;
+  /* 宽度只由一次性 Web Animation 驱动。CSS transition 会在行入场动画结束时被重新触发，橙色满条会多播一次。 */
+}
+.pol-progress[data-full="1"] i{ background:linear-gradient(90deg,#d9a94e,#ffe1a0); box-shadow:0 0 10px #e8c26899; }
+
+/* 奖励列 → 徽章 chips（polish-lists.js 注入 .pol-chip-reward） */
+.dialog .task-rewards14{
+  display:flex; flex-direction:column; align-items:flex-start; gap:6px;
+  line-height:1.4;
+}
+.dialog .task-rewards14.pol-chipped{
+  font-size:0;   /* chips 生效后隐藏原始拼接文本节点 */
+  line-height:1;
+}
+.pol-chip-reward{
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:14px; line-height:1; font-weight:600; white-space:nowrap;
+  padding:7px 12px; border-radius:99px;
+  border:1px solid #b59b7266; color:var(--pl-gold-soft);
+  background:linear-gradient(140deg,#4a3d2266,#2a241699);
+}
+.pol-chip-reward small{ font-size:13px; color:#e6d4ab; }
+.pol-chip-reward[data-kind="dice"]{ border-color:#7fa4e066; color:#cfe2ff; background:linear-gradient(140deg,#28406b80,#182745cc); }
+.pol-chip-reward[data-kind="xp"]{ border-color:#8f7fd066; color:#dcd2ff; background:linear-gradient(140deg,#3a316080,#221d3ccc); }
+.pol-chip-reward[data-kind="title"]{ border-color:#e8c26899; color:#ffe9b8; background:linear-gradient(140deg,#5c4a2299,#2f2614cc); box-shadow:0 0 12px #e8c26826; }
+.pol-chip-reward[data-kind="card"]{ border-color:#70e6f166; color:#c8f4fa; background:linear-gradient(140deg,#1f4a5280,#14282fcc); }
+.pol-chip-reward::before{ content:"◆"; font-size:10px; opacity:.75; }
+.pol-chip-reward[data-kind="dice"]::before{ content:"⬢"; }
+.pol-chip-reward[data-kind="xp"]::before{ content:"✦"; }
+.pol-chip-reward[data-kind="title"]::before{ content:"♛"; }
+.pol-chip-reward[data-kind="card"]::before{ content:"❖"; }
+
+/* 行内状态按钮 */
+.task-row14 > button.secondary,.ach-row-v2 > button.secondary{
+  border-radius:99px; font-weight:600; letter-spacing:.04em;
+  border:1px solid #627da380;
+}
+.ach-row-v2 > button.secondary:not(:disabled){
+  border-color:#e8c268cc; color:#241c0c;
+  background:linear-gradient(180deg,#f4d78e,#d9a94e);
+  box-shadow:0 4px 16px #e8c26840,inset 0 1px 0 #fff3d1aa;
+}
+.ach-row-v2 > button.secondary:not(:disabled):hover{ filter:brightness(1.1); transform:translateY(-2px); box-shadow:0 8px 24px #e8c26859; }
+.ach-row-v2 > button.secondary:disabled{
+  border-color:#4a628e59; color:#8fa2c2; background:#1a254080; opacity:.75; filter:none;
+}
+.pol-state-claimed > button.secondary:disabled{ color:#70e6f1b3; border-color:#70e6f14d; background:#16323c80; }
+
+/* ---------- B. 分组标题：完成度统计条 ---------- */
+.dialog .section-title14{
+  position:relative;
+  display:flex; align-items:center; gap:16px;
+  font-size:24px; letter-spacing:.06em; color:var(--pl-gold-soft);
+  margin:34px 0 18px; padding-bottom:12px;
+  border-bottom:1px solid #9d8a5e33;
+}
+.dialog .section-title14:first-of-type{ margin-top:10px; }
+.pol-group-count{
+  margin-left:auto; display:inline-flex; align-items:center; gap:10px;
+  font-size:14px; font-weight:500; color:var(--pl-sub); letter-spacing:.02em;
+}
+.pol-group-count b{ color:var(--pl-gold); font-weight:700; font-variant-numeric:tabular-nums; }
+.dialog .section-title14 { flex-wrap: wrap; gap: 8px 16px; }
+.pol-group-count { max-width: 100%; flex-wrap: wrap; justify-content: flex-end; }
+.pol-group-count > :last-child {
+  width: 11em;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.pol-group-progress {
+  display: flex;
+  flex: none;
+  box-sizing: border-box;
+  width: 200px;
+  max-width: 100%;
+  height: 15px;
+  padding: 3px;
+  gap: 3px;
+  border: 1px solid #7084ac80;
+  border-radius: 99px;
+  background: #0b142b;
+}
+.pol-group-progress > span {
+  flex: 1;
+  border-radius: 99px;
+  background: #263759;
+}
+.pol-group-progress > .is-complete {
+  background: linear-gradient(180deg, #ffebaf, #dca454);
+}
+
+/* ---------- C. 成就工具栏：筛选 / 排序（sticky） ---------- */
+.pol-toolbar{
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  padding:14px 16px;
+  border:1px solid #627da34d; border-radius:var(--pl-r16);
+  background:#101a31;
+}
+@media (orientation: landscape) and (max-width: 1100px) and (max-height: 640px) and (pointer: coarse) and (any-hover: none) {
+  #game .dialog-head .pol-toolbar {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px 10px;
+    padding-block: 8px;
+  }
+  #game .dialog-head .pol-sort { width: auto; min-width: 112px; margin-left: auto; }
+}
+
+.pol-chips{ display:flex; gap:8px; flex-wrap:wrap; }
+.pol-chip{
+  min-height:44px; padding:8px 18px; font-size:16px; border-radius:99px;
+  border:1px solid #5b749266; background:#192943; color:#c6d4ee;
+  transition:all .2s var(--pol-ease);
+}
+.pol-chip:hover{ border-color:#8aa4d0; color:#eaf3ff; transform:translateY(-1px); }
+.pol-chip.selected{
+  border-color:#e8c268b3; color:#ffe9b8; font-weight:700;
+  background:linear-gradient(140deg,#3d3116,#241d10);
+  box-shadow:0 0 14px #e8c26833;
+}
+.pol-sort{
+  margin-left:auto; min-height:44px; padding:8px 16px; font-size:16px;
+  border-radius:var(--pl-r12); border:1px solid #5b749266;
+  background:#101d34; color:#cddbf2; cursor:pointer;
+  transition:border-color .2s,box-shadow .2s;
+}
+.pol-sort:hover{ border-color:#8aa4d0; }
+.pol-sort:focus-visible{ outline:2px solid #9be8ff; outline-offset:2px; }
+.pol-toolbar .pol-toolbar-label{ font-size:13px; letter-spacing:.14em; color:var(--pl-faint); text-transform:uppercase; }
+.pol-filter-hide{ display:none!important; }
+.dialog.pol-flat-sort .section-title14{ display:none; }
+
+/* 筛选空状态 */
+.pol-empty{
+  grid-column:1/-1; text-align:center; padding:56px 24px;
+  border:1px dashed #54709e66; border-radius:var(--pl-r16);
+  background:#101a3166; color:var(--pl-sub);
+  animation:polItemIn .4s var(--pol-ease) both;
+}
+.pol-empty .pol-empty-icon{ font-size:52px; color:var(--pl-gold); display:block; margin-bottom:14px; opacity:.85; }
+.pol-empty h4{ font-size:22px; color:#dae7ff; margin:0 0 8px; }
+.pol-empty p{ font-size:16px; margin:0 0 20px; line-height:1.7; }
+.pol-empty button{
+  min-height:48px; padding:10px 26px; border-radius:99px; font-size:16px;
+  border:1px solid #e8c26880; color:#ffe9b8; background:#3d311666;
+  transition:all .2s var(--pol-ease);
+}
+.pol-empty button:hover{ background:#3d3116cc; transform:translateY(-1px); }
+
+/* 既有空状态统一美化 */
+.empty-message,.history-empty,.official-mail-empty{
+  border:1px dashed #54709e59; border-radius:var(--pl-r16);
+  background:radial-gradient(ellipse at 50% 0%,#1c2c4e66,transparent 70%),#101a314d;
+}
+.empty-message{ padding:64px 40px; line-height:1.8; }
+
+/* ---------- D. 人物称号列表（个人页 title-options14）→ 称号卡片网格 ---------- */
+.title-options14{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:16px; margin:8px 0 4px;
+}
+.title-options14 .secondary{
+  position:relative; min-height:0;
+  display:flex; flex-direction:column; align-items:flex-start; gap:10px;
+  padding:22px 24px; border-radius:var(--pl-r16);
+  border:1px solid var(--pl-line);
+  background:linear-gradient(150deg,#1a2a4bcc,#121d36e8);
+  text-align:left; overflow:hidden;
+  transition:transform .25s var(--pol-ease),box-shadow .25s,border-color .25s,background .25s;
+}
+.title-options14 .secondary::before{
+  content:"♛"; position:absolute; right:14px; top:10px;
+  font-size:40px; color:#54709e33; transition:color .25s,transform .3s var(--pol-spring);
+}
+.title-options14 .secondary > span{
+  font-size:20px; font-weight:700; color:var(--pl-ink); letter-spacing:.03em;
+  overflow-wrap:anywhere; line-height:1.4;
+}
+.title-options14 .secondary:hover{
+  transform:translateY(-3px); border-color:#8aa4d0b3;
+  box-shadow:0 12px 30px #020717a6;
+}
+.title-options14 .secondary:hover::before{ color:#e8c26840; transform:scale(1.12) rotate(8deg); }
+.title-options14 .secondary.selected{
+  border-color:#e8c268cc;
+  background:linear-gradient(150deg,#443514e6,#241c0ee8);
+  box-shadow:0 0 0 1px #e8c26855,0 12px 34px #e8c26826,inset 0 1px 0 #ffe9b833;
+}
+.title-options14 .secondary.selected::before{ color:#e8c268b3; }
+.title-options14 .secondary.selected > span{ color:#ffe9b8; }
+.equipped-badge14{
+  font-size:12px; letter-spacing:.1em; padding:5px 12px; border-radius:99px;
+  color:#241c0c; background:linear-gradient(180deg,#f4d78e,#d9a94e);
+  border:0; box-shadow:0 2px 8px #e8c26866;
+}
+
+/* 个人等级卡 */
+.profile-level14{
+  position:relative; overflow:hidden;
+  border:1px solid #9d8a5e66; border-radius:20px;
+  background:radial-gradient(ellipse at 88% 0%,#4a3d1c59,transparent 55%),linear-gradient(150deg,#243354,#131c33);
+  box-shadow:inset 0 1px 0 #ffe9b81f,0 12px 32px #02071780;
+}
+.profile-level14 > strong{
+  font-size:56px; color:transparent;
+  background:linear-gradient(180deg,#ffe9b8,#d9a94e);
+  -webkit-background-clip:text; background-clip:text;
+  filter:drop-shadow(0 2px 10px #e8c26855);
+}
+.profile-level14 .progress{ border-radius:99px; background:#0d1730; border:1px solid #4a628e55; }
+.profile-level14 .progress i{ background:linear-gradient(90deg,#d9a94e,#ffe1a0); box-shadow:0 0 10px #e8c26880; }
+
+/* ---------- E. 我的作品行 → 作品卡片 ---------- */
+.work-row.my-work-row16{
+  border:1px solid var(--pl-line); border-bottom:1px solid var(--pl-line);
+  border-radius:var(--pl-r16); background:linear-gradient(150deg,#1a2a4bcc,#121d36e8);
+  padding:22px 24px 22px 92px; margin-bottom:14px; position:relative;
+  transition:transform .25s var(--pol-ease),box-shadow .25s,border-color .25s;
+}
+.work-row.my-work-row16::before{
+  content:"🕹"; position:absolute; left:22px; top:50%; transform:translateY(-50%);
+  width:52px; height:52px; border-radius:var(--pl-r12);
+  display:flex; align-items:center; justify-content:center; font-size:24px;
+  border:1px solid #54709e66;
+  background:radial-gradient(circle at 32% 26%,#31456e,#16213b 72%);
+  box-shadow:inset 0 1px 0 #ffffff1a;
+}
+.work-row.my-work-row16:hover{ transform:translateY(-2px); border-color:#7290c280; box-shadow:0 10px 28px #02071799; }
+.my-work-copy16 > strong{
+  font-size:22px; color:var(--pl-ink); letter-spacing:.02em;
+  display:inline-block; max-width:100%; vertical-align:middle;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.my-work-status16{
+  vertical-align:middle; margin-left:12px; padding:5px 13px; border-radius:99px;
+  font-size:13px; font-weight:600; letter-spacing:.04em;
+  border:1px solid #7fa4e066; color:#cfe2ff; background:#28406b66;
+}
+.my-work-status16[data-status="both"]{ border-color:#e8c26899; color:#ffe9b8; background:#4a3d2266; }
+.my-work-status16[data-status="published"]{ border-color:#70e6f180; color:#c8f4fa; background:#1f4a5266; }
+.my-work-description16{
+  color:var(--pl-sub)!important; font-size:15px!important; line-height:1.65!important; margin-top:8px!important;
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
+}
+.work-row.my-work-row16 .secondary{ border-radius:99px; flex-shrink:0; }
+
+/* ---------- F. 官方邮件行 ---------- */
+.official-mail-item{
+  position:relative; padding-left:78px!important;
+  border-bottom:1px solid #6279a333;
+  transition:background .22s,transform .25s var(--pol-ease),box-shadow .22s;
+}
+.official-mail-item::before{
+  content:"✉"; position:absolute; left:22px; top:50%; transform:translateY(-50%);
+  width:44px; height:44px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; color:#cfe2ff;
+  border:1px solid #54709e66;
+  background:radial-gradient(circle at 32% 26%,#31456e,#16213b 72%);
+  box-shadow:inset 0 1px 0 #ffffff1a;
+  transition:box-shadow .25s,color .25s;
+}
+.official-mail-item.is-unread::before{
+  color:#ffe9b8; border-color:#e8c26899;
+  background:radial-gradient(circle at 32% 26%,#5c4a22,#2c2517 72%);
+  box-shadow:0 0 14px #e8c26840;
+}
+.official-mail-title{
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%;
+}
+.official-mail-summary{ color:#93a7c9; }
+.official-mail-item.is-unread .official-mail-indicator{ animation:polStatusPulse 2s infinite; }
+
+/* ---------- G. 设置行 ---------- */
+.setting-row{
+  border:1px solid var(--pl-line); border-bottom:1px solid var(--pl-line);
+  border-radius:var(--pl-r12); background:#16233f80;
+  padding:18px 22px; margin-bottom:10px;
+  transition:background .2s,border-color .2s;
+}
+.setting-row:hover{ background:#1d2e52cc; border-color:#7290c266; }
+.setting-row > span{ display:flex; align-items:center; gap:14px; color:#dce5fa; }
+.pol-setting-icon{
+  width:40px; height:40px; flex-shrink:0; border-radius:10px;
+  display:inline-flex; align-items:center; justify-content:center; font-size:18px;
+  border:1px solid #54709e59; background:#101a31; color:#a7caff;
+}
+
+/* ---------- H. 抽卡历史表 ---------- */
+.history-columns{
+  background:#131f38f5; backdrop-filter:blur(8px);
+  border-radius:10px 10px 0 0; border-bottom:1px solid #6b81a877;
+}
+.history-entry{ border-radius:8px; transition:background .18s,transform .18s var(--pol-ease); }
+.history-entry:hover{ transform:translateX(3px); }
+.history-rarity{ font-weight:700; letter-spacing:.08em; }
+.history-rarity.rarity-稀有{ box-shadow:0 0 12px #ab8cea40; }
+.history-rarity.rarity-高级{ box-shadow:0 0 10px #b8915933; }
+.history-card{ font-weight:600; }
+
+/* ---------- I. 棋盘任务行（无 task-row14 的简行） ---------- */
+.dialog .task-row:not(.task-row14){
+  padding:18px 22px; gap:18px;
+}
+.dialog .task-row:not(.task-row14) > strong{
+  flex:1; min-width:0; font-size:20px; color:var(--pl-ink);
+  display:flex; flex-direction:column; gap:6px;
+}
+.dialog .task-row:not(.task-row14) > strong > small{
+  font-size:15px; color:var(--pl-sub); font-weight:400; line-height:1.5;
+}
+.dialog .task-row:not(.task-row14) > span{
+  flex-shrink:0; padding:6px 14px; border-radius:99px; font-size:14px;
+  border:1px solid #b59b7259; color:var(--pl-gold-soft); background:#4a3d2233;
+}
+.dialog .task-row:not(.task-row14) .secondary{ border-radius:99px; flex-shrink:0; }
+
+/* ---------- J. 论坛帖子卡片化增强 ---------- */
+.forum-feed .post{
+  position:relative;
+  border:1px solid var(--pl-line); border-radius:var(--pl-r16);
+  background:linear-gradient(150deg,#1a2a4bcc,#121d36e8);
+}
+.forum-feed .post h3{
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.post-controls button{ border-radius:99px; }
+.comment{ border-radius:8px; padding:13px 12px; transition:background .2s; }
+.comment:hover{ background:#ffffff08; }
+
+/* ---------- K. 规则概率表 ---------- */
+.prob-table14{ border-radius:var(--pl-r12); overflow:hidden; border:1px solid #687ba64d; }
+.prob-table14 th{ background:linear-gradient(140deg,#3a4a72,#2a3854); color:#ffe9b8; letter-spacing:.05em; }
+.prob-table14 td{ background:#131f38; }
+.prob-table14 tr:hover td{ background:#1a2a4a; }
+
+/* ---------- L. 窄屏适配（dialog.small 与低高度视口） ---------- */
+.dialog.small .task-row14,.dialog.small .ach-row-v2{ flex-wrap:wrap; padding-left:80px; }
+.dialog.small .pol-medal{ width:46px; height:46px; left:18px; }
+.dialog.small .task-progress14{ align-items:flex-start; }
+@media (max-width:1100px){
+  .pol-toolbar{ flex-direction:column; align-items:flex-start; }
+  .pol-sort{ margin-left:0; width:100%; }
+  .title-options14{ grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); }
+  .dialog .task-row14,.dialog .ach-row-v2{ flex-wrap:wrap; }
+  .dialog .task-rewards14{ flex-direction:row; flex-wrap:wrap; }
+}
+
+/* ---------- M. 减弱动态时关闭全部新增动效 ---------- */
+.reduce-motion .pol-medal[data-state="claimable"]{ animation:none; }
+
+/* 论坛作品详情与卡牌弹窗 */
+#game .dialog:has(> .forum-work-showcase) > .actions {
+  margin-top: 18px;
+}
+#game .dialog:has(> .forum-work-showcase) .dialog-head {
+  margin-bottom: 20px;
+}
+#game .dialog:has(> .forum-work-showcase) > .subtitle {
+  margin: 0 0 14px;
+}
+.forum-work-actions {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.forum-work-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#game .forum-work-reactions [aria-pressed="true"] {
+  border-color: #d1b881a3;
+  background: #b3955733;
+  color: #f4e3ba;
+}
+.forum-work-showcase {
+  margin: 22px 0 0;
+}
+.forum-work-showcase:has(> .forum-work-posters) {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: clamp(12px, 2.3vw, 26px);
+}
+.forum-work-cards,
+.forum-work-posters {
+  min-width: 0;
+}
+.forum-work-cards h3,
+.forum-work-posters h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.forum-work-card-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 9px;
+}
+.forum-gallery-trigger {
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 1px solid #d1b88165;
+  border-radius: 9px;
+  background: #b3955719;
+  color: #f4e3ba;
+  font-size: 15px;
+  cursor: pointer;
+}
+.forum-gallery-trigger:focus-visible {
+  outline: 2px solid #b7c8ef;
+  outline-offset: 2px;
+}
+.forum-card-names {
+  margin: 6px 0 0;
+  color: #b9c9e4;
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.forum-card-pile {
+  display: grid;
+  grid-template-columns: minmax(0, 118px);
+  justify-content: center;
+  max-width: 183px;
+  margin: 13px auto 0;
+  padding: 3px 0 7px;
+  list-style: none;
+  cursor: pointer;
+}
+.forum-card-pile li {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: calc(5 - var(--pile-layer));
+}
+#game :is(.forum-card-pile, .forum-card-gallery) .card {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 380 / 560;
+}
+#game .forum-card-pile .card {
+  pointer-events: none;
+  transform: translate(calc(9px * var(--pile-layer) - 12px), calc(-1px * var(--pile-layer)))
+    rotate(calc(5deg * var(--pile-layer) - 5deg));
+}
+
+.forum-card-custom {
+  max-width: 66ch;
+  margin: 8px 0 0;
+  color: #c3d3ef;
+  overflow-wrap: anywhere;
+}
+.forum-card-custom strong {
+  color: #e9ddfa;
+  margin-inline-end: 5px;
+}
+.forum-work-posters {
+  padding-inline-start: 15px;
+  border-inline-start: 1px solid #87a4d02e;
+}
+.forum-poster-list {
+  display: grid;
+  gap: 18px;
+  margin: 9px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.forum-poster-list .reference-image {
+  max-width: 340px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+}
+.forum-poster-copy h4 {
+  margin: 8px 0 5px;
+  color: #f1e5c6;
+  font-size: 19px;
+}
+.forum-poster-copy p {
+  max-width: 66ch;
+  margin: 0;
+  color: #c2d1e9;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+#game .dialog:has(> .forum-card-gallery) {
+  width: min(1300px, 100%);
+}
+.forum-card-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: start;
+  gap: 18px 15px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.forum-card-gallery li {
+  flex: 0 1 165px;
+  min-width: 0;
+  text-align: center;
+}
+#game .forum-card-gallery .card {
+  display: block;
+  cursor: pointer;
+}
+#game .forum-card-gallery .card:focus-visible {
+  outline-offset: 3px;
+}
+.forum-card-gallery li p {
+  margin: 9px 0 0;
+  color: #e5edff;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1100px) and (max-height: 640px) and (pointer: coarse) and (any-hover: none) {
+  #game .dialog:has(> .forum-work-showcase, > .forum-card-gallery) .dialog-head {
+    margin-bottom: 10px;
+  }
+  #game .dialog:has(> .forum-work-showcase, > .forum-card-gallery) .dialog-head .eyebrow {
+    display: none;
+  }
+  #game .dialog:has(> .forum-work-showcase) > .subtitle {
+    margin: 0 0 7px;
+  }
+  .forum-work-showcase {
+    margin-top: 13px;
+  }
+  .forum-work-cards h3,
+  .forum-work-posters h3 {
+    font-size: 16px;
+  }
+  .forum-card-names,
+  .forum-card-custom {
+    font-size: 13px;
+  }
+  .forum-gallery-trigger {
+    min-height: 34px;
+    padding: 4px 9px;
+    font-size: 13px;
+  }
+  .forum-card-pile {
+    grid-template-columns: minmax(0, 78px);
+    margin-top: 9px;
+  }
+  .forum-poster-list .reference-image {
+    max-width: 245px;
+  }
+  .forum-poster-copy h4 {
+    margin: 6px 0 4px;
+    font-size: 15px;
+  }
+  .forum-poster-copy p {
+    font-size: 13px;
+  }
+  .forum-card-gallery {
+    gap: 12px 9px;
+  }
+  .forum-card-gallery li {
+    flex-basis: 91px;
+  }
+  .forum-card-gallery li p {
+    margin-top: 6px;
+    font-size: 14px;
+  }
+}
+
+#game .card-search {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-inline-start: auto;
+}
+#game .card-search:has(+ .card-order-controls) { margin-inline-end: 14px; }
+#game .filters .card-search > input {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+#game .card-search > button {
+  flex: none;
+  white-space: nowrap;
+}
+#game .library-grid-reordered { overflow-anchor: none; }
+#game .library-grid-reordered > .card { animation: none; }
+
+#game .card-order-controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+#game #dex-unlocked-first {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  white-space: nowrap;
+}
+#game #dex-unlocked-first::before {
+  content: "";
+  width: .65em;
+  height: .65em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+#game #dex-unlocked-first[aria-pressed="true"] {
+  border-color: #69dbe3;
+  background: #20434e;
+  color: #9cf4f5;
+}
+#game #dex-unlocked-first[aria-pressed="true"]::before {
+  background: currentColor;
+  box-shadow: inset 0 0 0 2px #20434e;
+}
+
+/* Render the sort menu at the same scale as its dialog. */
+#game .card-sort { position: relative; flex: none; }
+#game .card-sort > button {
+  position: relative;
+  width: 146px;
+  padding-inline: 26px;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.2;
+  background: #111e35;
+}
+#game .card-sort > button::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-75%) rotate(45deg);
+  pointer-events: none;
+}
+#game .card-sort > button[aria-expanded="true"]::after {
+  transform: translateY(-25%) rotate(225deg);
+}
+#game .card-sort-options {
+  position: absolute;
+  z-index: 8;
+  inset: calc(100% + 5px) 0 auto;
+  padding: 4px;
+  border: 1px solid #536889;
+  border-radius: 12px;
+  background: #142139;
+  box-shadow: 0 8px 20px #0006;
+}
+#game .card-sort-options { overflow-y: auto; overscroll-behavior: contain; }
+#game .card-sort-options.opens-up { inset: auto 0 calc(100% + 5px); }
+#game .card-sort-options[hidden] { display: none; }
+#game .card-sort-options button {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 4px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #dce7fb;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.2;
+  transform: none;
+}
+#game .card-sort-options button[aria-pressed="true"] { background: #284169; color: #fff; }
+#game .card-sort-options button:focus-visible { outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) {
+  #game .card-sort > button:hover, #game #dex-unlocked-first:hover { transform: none; }
+  #game .card-sort-options button:hover { background: #304868; }
+}
+@media (max-width: 1100px) and (max-height: 640px) and (pointer: coarse) and (any-hover: none) {
+  #game .card-search { flex: 1 1 200px; margin-inline-start: 0; }
+  #game .card-search:has(+ .card-order-controls) { margin-inline-end: 8px; }
+  #game .card-sort > button { width: 120px; min-height: 44px; padding-inline: 20px; font-size: 14px; }
+  #game .card-sort > button::after { right: 10px; }
+  #game .card-sort-options button { min-height: 44px; font-size: 14px; }
+}

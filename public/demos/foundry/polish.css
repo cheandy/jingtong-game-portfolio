@@ -1,0 +1,512 @@
+@charset "UTF-8";
+/* ============================================================
+   polish.css — 游戏造物局 · 统一视觉美化覆盖层
+   原则：只增强视觉与动效，不改变任何布局尺寸、位置与功能。
+   加载顺序：置于全部原有样式之后，作为最终覆盖层。
+   ============================================================ */
+
+:root{
+  --pol-ease:cubic-bezier(.22,.61,.36,1);
+  --pol-spring:cubic-bezier(.34,1.35,.64,1);
+  --pol-glow-gold:#ffd08855;
+  --pol-glow-blue:#4a9bff44;
+}
+
+/* ---------- 1. 全局字体与渲染 ---------- */
+html,body{
+  font-family:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
+}
+h1,h2,h3,.dialog-head h2,.detail-copy h3{ letter-spacing:.04em; }
+
+/* ---------- 2. 滚动条统一美化 ---------- */
+*::-webkit-scrollbar{ width:10px; height:10px; }
+*::-webkit-scrollbar-track{ background:transparent; }
+*::-webkit-scrollbar-thumb{
+  background:#41598a73; border-radius:8px;
+  border:2px solid transparent; background-clip:content-box;
+}
+*::-webkit-scrollbar-thumb:hover{ background:#5a78b4b3; background-clip:content-box; }
+.dialog,.candidates,.forum-feed,.idea-sections,.batch-list,.multi-overview{ scrollbar-width:thin; scrollbar-color:#41598a88 transparent; }
+
+/* ---------- 3. 按钮统一交互状态（Hover / Active / Focus） ---------- */
+#game button{
+  transition:transform .22s var(--pol-ease),filter .22s var(--pol-ease),
+             box-shadow .28s var(--pol-ease),background .25s,border-color .25s,color .2s;
+}
+@media (hover: hover) and (pointer: fine) {
+#game button:hover:not(:disabled){ filter:brightness(1.12) saturate(1.04); }
+}
+#game button:active:not(:disabled){ transform:scale(.965); }
+#game button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:2px solid #9be8ff; outline-offset:3px;
+  box-shadow:0 0 0 6px #9be8ff29;
+}
+#game button:disabled{ opacity:.4; filter:saturate(.2); }
+
+/* 主按钮：悬浮上移 + 光泽扫过 */
+.primary{ position:relative; overflow:hidden; }
+.primary::after{
+  content:""; position:absolute; top:0; left:-85%; width:55%; height:100%;
+  background:linear-gradient(105deg,transparent,#ffffff40,transparent);
+  transform:skewX(-20deg); transition:left .6s var(--pol-ease); pointer-events:none;
+}
+.primary:hover::after{ left:135%; }
+.primary:hover:not(:disabled){
+  transform:translateY(-2px);
+  box-shadow:inset 0 2px 0 #e7d7ff5e,inset 0 -5px 8px #4b2f9b66,0 10px 32px #8a5cf05c;
+}
+.primary:active:not(:disabled){ transform:translateY(0) scale(.97); }
+
+/* 次级按钮 */
+.secondary:hover:not(:disabled){
+  background:#2b4168; border-color:#8aa4d0b0; transform:translateY(-1px);
+  box-shadow:0 6px 18px #02081c73;
+}
+
+/* 摇骰子主按钮 */
+.roll-button:hover:not(:disabled){
+  transform:translateY(-3px) scale(1.02);
+  box-shadow:inset 0 2px 0 #e7d7ff66,inset 0 -5px 8px #4b2f9b66,0 14px 42px #7249dc66;
+}
+.roll-arrow{ transition:transform .3s var(--pol-ease); }
+.roll-button:hover .roll-arrow{ transform:translateX(6px); }
+
+/* 文字按钮 / 分页按钮 */
+.text-button{ transition:color .2s; }
+.text-button:hover{ color:#dceaff; }
+.text-button span{ display:inline-block; transition:transform .28s var(--pol-ease); }
+.text-button:hover span{ transform:translate(3px,-3px); }
+.pager button{ transition:background .22s,border-color .22s,color .22s,transform .22s var(--pol-ease); }
+.pager button:hover:not(:disabled){ background:#33507e; border-color:#7fa4e0; color:#eaf3ff; transform:translateY(-1px); }
+
+/* 关闭按钮 */
+.close:hover{ background:#3a507a; border-color:#93a8d4; transform:rotate(90deg) scale(1.04); }
+.close{ transition:background .25s,border-color .25s,transform .35s var(--pol-ease); }
+
+/* ---------- 4. 顶栏：头像 / 资源 / 导航 ---------- */
+.avatar{ transition:box-shadow .3s,transform .3s var(--pol-ease); }
+.profile:hover .avatar{ box-shadow:0 0 0 5px #e7b77726,0 0 32px #4a97fa73; transform:scale(1.04); }
+.resources button:hover:not(:disabled){
+  border-color:#7fa4e0b0; transform:translateY(-2px);
+  background:linear-gradient(135deg,#2c4068b8,#141f36ee);
+  box-shadow:0 8px 24px #02081c8c,inset 0 1px 0 #9fbeed33;
+}
+.resources i{ transition:transform .25s var(--pol-ease),background .25s; }
+.resources button:hover i{ transform:rotate(90deg); background:#4277d947; }
+nav button:hover:not(:disabled){
+  background:#1d3150; border-color:#7fa4e0b0; transform:translateY(-2px);
+  box-shadow:0 6px 18px #02081c80;
+}
+/* 资源数字变化弹跳（配合 polish.js） */
+#diceCount,#ticketCount{ display:inline-block; }
+.pol-num-pop{ animation:polNumPop .55s var(--pol-spring); }
+@keyframes polNumPop{
+  0%{ transform:scale(1); }
+  40%{ transform:scale(1.3); color:#ffe1ac; text-shadow:0 0 16px #ffd088cc; }
+  100%{ transform:scale(1); }
+}
+
+/* ---------- 5. 棋盘格子：入场 stagger + 悬浮 + 落点冲击波 ---------- */
+#board .tile{
+  transition:transform .25s var(--pol-ease),box-shadow .3s,filter .3s;
+  animation:polTileIn .55s var(--pol-ease) backwards;
+}
+@media (hover: hover) and (pointer: fine) {
+#board .tile:hover{
+  transform:translateY(-3px) scale(1.05);
+  filter:brightness(1.2); z-index:2;
+  box-shadow:inset 0 0 0 5px #467cc226,inset 0 2px 3px #c1edff40,0 10px 24px #020717b3,0 0 22px #3185fa40;
+}
+}
+#board .tile:nth-child(6n+1){ animation-delay:.02s }
+#board .tile:nth-child(6n+2){ animation-delay:.07s }
+#board .tile:nth-child(6n+3){ animation-delay:.12s }
+#board .tile:nth-child(6n+4){ animation-delay:.17s }
+#board .tile:nth-child(6n+5){ animation-delay:.22s }
+#board .tile:nth-child(6n+6){ animation-delay:.27s }
+@keyframes polTileIn{
+  from{ opacity:0; transform:scale(.72); }
+  to{ opacity:1; transform:scale(1); }
+}
+/* 落点扩散光环（polish.js 注入） */
+.pol-ring{
+  position:absolute; inset:-6px; border-radius:22px;
+  border:2px solid #9be8ffb8; pointer-events:none; z-index:5;
+  animation:polRing .75s var(--pol-ease) forwards;
+}
+@keyframes polRing{
+  from{ opacity:1; transform:scale(.85); }
+  to{ opacity:0; transform:scale(1.4); }
+}
+
+/* ---------- 6. 棋子：漂浮呼吸 ---------- */
+#pawn{ animation:polPawnFloat 2.8s ease-in-out infinite; }
+@keyframes polPawnFloat{
+  0%,100%{ margin-top:0; box-shadow:0 0 0 6px #7fe4ff25,0 0 25px #96f1ff77; }
+  50%{ margin-top:-5px; box-shadow:0 0 0 8px #7fe4ff33,0 0 36px #96f1ff99; }
+}
+
+/* ---------- 7. 中央骰子区氛围 ---------- */
+.dice-halo{ animation:polHalo 3.6s ease-in-out infinite; }
+@keyframes polHalo{
+  0%,100%{ opacity:.72; transform:scale(1); }
+  50%{ opacity:1; transform:scale(1.07); }
+}
+.spark{ animation:polSparkle 2.4s ease-in-out infinite; }
+.s2{ animation-delay:.8s } .s3{ animation-delay:1.6s }
+@keyframes polSparkle{
+  0%,100%{ opacity:.3; transform:rotate(45deg) scale(.8); }
+  50%{ opacity:1; transform:rotate(45deg) scale(1.3); }
+}
+.platform i{ animation:polPlatformPulse 3s ease-in-out infinite; }
+@keyframes polPlatformPulse{
+  0%,100%{ box-shadow:0 0 12px #8567ef77; }
+  50%{ box-shadow:0 0 22px #8567efcc; }
+}
+
+/* ---------- 8. 卡牌：悬浮抬升 ---------- */
+.card{ transition:transform .26s var(--pol-ease),box-shadow .3s,filter .25s; }
+.card:hover:not(.locked){
+  transform:translateY(-6px);
+  box-shadow:0 16px 34px #000a,inset 0 0 0 3px #ad9a5f2e,0 0 22px #e4c8852e;
+}
+.card.locked:hover{ transform:none; }
+.preview .card:hover{ z-index:3; }
+
+/* ---------- 9. 传送门（图鉴 / 合成）入口 ---------- */
+.portal{
+  transition:transform .3s var(--pol-ease),box-shadow .3s,border-color .3s;
+}
+.portal:hover{
+  transform:translateY(-4px);
+  box-shadow:inset 0 0 0 5px #6daaff14,inset 0 1px 0 #c1dcff40,0 18px 48px #02081caa,0 0 28px #4a9bff33;
+}
+.portal.violet:hover{ box-shadow:inset 0 0 0 5px #a18aff1f,inset 0 1px 0 #c1dcff40,0 18px 48px #02081caa,0 0 28px #a18aff3d; }
+.portal-icon{ transition:transform .4s var(--pol-spring); }
+.portal:hover .portal-icon{ transform:scale(1.08) rotate(-4deg); }
+.portal>b{ transition:transform .3s var(--pol-ease),color .3s; }
+.portal:hover>b{ transform:translateX(5px); color:#e2eaff; }
+.portal-orbit{ transition:opacity .3s; opacity:.7; }
+.portal:hover .portal-orbit{ opacity:1; }
+
+/* ---------- 10. 弹窗：入场 / 内容 stagger ---------- */
+.backdrop{
+  animation:polBackdropIn .3s var(--pol-ease) both;
+  background:#040819d4;
+  backdrop-filter:blur(14px) saturate(1.15);
+}
+.dialog{
+  animation:polDialogIn .45s var(--pol-spring) both;
+  box-shadow:0 32px 120px #000c,inset 0 1px 0 #b7caff40;
+  border-color:#7d90c9aa;
+}
+/* Keep the heading and its controls at their original position in the scrollport. */
+#game .dialog:has(> .dialog-head > .close) {
+  scroll-padding-top: calc(var(--dialog-heading-inset, 0px) + var(--dialog-heading-height, 0px) + 8px);
+}
+#game .dialog > .dialog-head:has(> .close) {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  isolation: isolate;
+}
+#game .dialog > .dialog-head:has(> .close)::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--dialog-heading-inset, 0px)) -8px -8px;
+  z-index: -1;
+  border-radius: 0 0 12px 12px;
+  background: linear-gradient(110deg, #17243d, #1c233f);
+  pointer-events: none;
+}
+#game .dialog-head > .close { flex: none; }
+#game .dialog > .dialog-head:has(> .dialog-toolbar) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 12px;
+}
+#game .dialog-head > .dialog-toolbar {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+}
+@media (orientation: landscape) and (max-height: 360px) and (max-width: 1100px) {
+  #game .dialog > .dialog-head:has(> .dialog-toolbar) { row-gap: 7px; }
+  #game .dialog-head:has(> .dialog-toolbar) h2 { margin-block: 4px; }
+  #game .dialog-head:has(> .dialog-toolbar) p { margin-block: 3px; }
+}
+@keyframes polBackdropIn{ from{ opacity:0 } to{ opacity:1 } }
+@keyframes polDialogIn{
+  from{ opacity:0; transform:translateY(28px) scale(.96); }
+  to{ opacity:1; transform:none; }
+}
+.dialog>*{ animation:polItemIn .5s var(--pol-ease) backwards; }
+.dialog>*:nth-child(1){ animation-delay:.05s }
+.dialog>*:nth-child(2){ animation-delay:.1s }
+.dialog>*:nth-child(3){ animation-delay:.15s }
+.dialog>*:nth-child(4){ animation-delay:.2s }
+.dialog>*:nth-child(5){ animation-delay:.24s }
+.dialog>*:nth-child(6){ animation-delay:.28s }
+.dialog>*:nth-child(n+7){ animation-delay:.32s }
+@keyframes polItemIn{
+  from{ opacity:0; transform:translateY(16px); }
+  to{ opacity:1; transform:none; }
+}
+
+/* ---------- 11. 抽卡体验强化 ---------- */
+.pack{
+  animation:polPackIdle 3.2s ease-in-out infinite;
+  transition:box-shadow .3s;
+}
+.pack:hover{ box-shadow:inset 0 0 0 8px #b29bfc21,0 0 95px #8367dc63; }
+@keyframes polPackIdle{
+  0%,100%{ transform:translateY(0); }
+  50%{ transform:translateY(-7px); }
+}
+.pack.flipping{ animation:polPackFlip .75s var(--pol-ease) forwards; }
+@keyframes polPackFlip{
+  0%{ transform:rotateY(0) scale(1); opacity:1; }
+  45%{ transform:rotateY(90deg) translateY(-26px) scale(1.07); opacity:1; }
+  100%{ transform:rotateY(160deg) translateY(-10px) scale(.9); opacity:0; }
+}
+.draw-result{ position:relative; animation:polCardReveal .75s var(--pol-spring) both; }
+.draw-result .card{ position:relative; z-index:1; }
+@keyframes polCardReveal{
+  0%{ opacity:0; transform:translateY(44px) scale(.68); }
+  55%{ opacity:1; transform:translateY(-8px) scale(1.04); }
+  100%{ opacity:1; transform:none; }
+}
+.draw-result::before{
+  content:""; position:absolute; inset:-22px; border-radius:22px; z-index:0;
+  background:radial-gradient(ellipse,#ffd08840,transparent 70%);
+  animation:polGlowPulse 1.7s var(--pol-ease) both; pointer-events:none;
+}
+@keyframes polGlowPulse{
+  0%{ opacity:0; transform:scale(.55); }
+  35%{ opacity:1; }
+  100%{ opacity:0; transform:scale(1.3); }
+}
+/* 抽卡结果金色粒子迸发（polish.js 注入） */
+.draw-layout{ position:relative; }
+.pol-burst{ position:absolute; left:50%; top:34%; width:0; height:0; pointer-events:none; z-index:6; }
+.pol-burst i{
+  position:absolute; width:7px; height:7px; border-radius:50%;
+  background:radial-gradient(circle,#ffedc2,#e8b45e);
+  box-shadow:0 0 12px #ffd088cc; opacity:0;
+  animation:polSparkFly .95s var(--pol-ease) forwards;
+}
+@keyframes polSparkFly{
+  0%{ opacity:1; transform:rotate(var(--a)) translateX(14px) scale(1); }
+  100%{ opacity:0; transform:rotate(var(--a)) translateX(165px) scale(.25); }
+}
+
+/* ---------- 12. 合成工作台 ---------- */
+.fusion-slot{
+  transition:border-color .25s,background .25s,transform .25s var(--pol-ease),box-shadow .25s;
+}
+.fusion-slot:hover{
+  border-color:#a99465b8; background:#1a294785;
+  transform:translateY(-2px); box-shadow:0 8px 22px #020717a6;
+}
+.fusion-slot.selected{ box-shadow:0 0 0 1px #70e6f155,0 0 22px #70e6f12e; }
+.candidates .card:hover,.fusion-expanded-candidate>.card:hover{ transform:translateY(-5px) scale(1.02); }
+.fusion-expanded-panel{ animation:polDialogIn .4s var(--pol-spring) both; }
+.fusion-expanded-tabs button{ transition:background .2s,color .2s,border-color .2s,transform .2s var(--pol-ease); }
+.fusion-expanded-tabs button:hover{ transform:translateY(-1px); border-color:#8fa8cc; }
+
+/* ---------- 13. 列表行悬浮反馈（任务 / 邮件 / 历史 / 帖子） ---------- */
+.task-row,.setting-row,.work-row,.task-row14{ transition:background .2s,padding-left .25s var(--pol-ease); border-radius:10px; }
+.task-row:hover,.setting-row:hover,.work-row:hover,.task-row14:hover{ background:#ffffff0d; }
+.official-mail-item{ transition:background .22s,transform .25s var(--pol-ease),box-shadow .22s; }
+.official-mail-item:hover,.official-mail-item:focus-visible{
+  background:#35446b8c; transform:translateX(5px);
+  box-shadow:-4px 0 0 #70e6f1aa;
+}
+.history-entry{ transition:background .2s; }
+.history-entry:hover{ background:#31456e5e; }
+.post{ transition:border-color .25s,box-shadow .25s,transform .25s var(--pol-ease); }
+.post:hover{ border-color:#8296c48c; box-shadow:0 10px 30px #02071780; transform:translateY(-2px); }
+.forum-sort-option{ transition:background .18s,color .18s,padding-left .22s var(--pol-ease); }
+.forum-sort-option:hover{ padding-left:24px; }
+.comment{ transition:background .2s; }
+
+/* ---------- 14. 筛选 chips / 表单控件 ---------- */
+.filters button{ transition:background .2s,border-color .2s,color .2s,transform .2s var(--pol-ease),box-shadow .25s; }
+.filters button:hover{ transform:translateY(-1px); border-color:#89a2c8; }
+.filters button.selected{ box-shadow:0 0 0 1px #69dbe355,0 0 16px #69dbe321; }
+.filters input,.filters select,.custom-input,.idea-input,.forum-search input{
+  transition:border-color .22s,box-shadow .22s,background .22s;
+}
+.filters input:focus,.filters select:focus,.custom-input:focus,.idea-input:focus,.forum-search input:focus{
+  border-color:#7fb2e8; box-shadow:0 0 0 3px #70b6e82e; outline:none;
+  background:#122241;
+}
+.toggle:after{ transition:transform .28s var(--pol-spring),background .25s; }
+.toggle{ transition:background .25s,border-color .25s; }
+.toggle.on{ box-shadow:0 0 14px #436e9f66; }
+
+/* ---------- 15. 签到 / 奖励 / 成就微动效 ---------- */
+.sign-day{ transition:transform .25s var(--pol-ease),border-color .25s,box-shadow .25s; }
+.sign-day:hover{ transform:translateY(-3px); border-color:#7fa4e0; }
+.sign-day.today{ box-shadow:0 0 0 1px #70e6f166,0 0 18px #70e6f129; animation:polTodayGlow 2.6s ease-in-out infinite; }
+@keyframes polTodayGlow{
+  0%,100%{ box-shadow:0 0 0 1px #70e6f155,0 0 14px #70e6f126; }
+  50%{ box-shadow:0 0 0 1px #70e6f199,0 0 26px #70e6f14d; }
+}
+.reward-item{ transition:transform .25s var(--pol-ease),box-shadow .25s; }
+.reward-item:hover{ transform:translateY(-3px); box-shadow:0 10px 26px #0207178c,0 0 18px #ffd08821; }
+.progress i,.xp i{ transition:width .6s var(--pol-ease); box-shadow:0 0 10px #8b91ff88; transform-origin:left center; animation:polBarGrow .8s var(--pol-ease) both; }
+@keyframes polBarGrow{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
+.reduce-motion .progress i,.reduce-motion .xp i{ animation:none; }
+
+/* ---------- 16. Toast 通知 ---------- */
+#toast{
+  transition:opacity .3s var(--pol-ease),transform .4s var(--pol-spring);
+  box-shadow:0 14px 38px #000a,inset 0 1px 0 #ffffff24;
+  border-color:#8cbfc691;
+  backdrop-filter:blur(10px);
+}
+#toast.show{ transform:translateX(-50%) translateY(0) scale(1.02); }
+
+/* ---------- 17. 底部快捷入口 ---------- */
+footer button{ transition:color .22s,transform .22s var(--pol-ease); }
+footer button:hover{ color:#dceaff; transform:translateY(-1px); }
+footer .history-shortcut svg{ transition:transform .5s var(--pol-ease); }
+footer .history-shortcut:hover svg{ transform:rotate(-180deg); }
+.status-dot{ animation:polStatusPulse 2.4s ease-in-out infinite; }
+@keyframes polStatusPulse{
+  0%,100%{ box-shadow:0 0 6px #6ceacb; opacity:.8; }
+  50%{ box-shadow:0 0 14px #6ceacbee; opacity:1; }
+}
+
+/* ---------- 18. 首屏入场编排（polish.js 添加 .pol-enter 触发） ---------- */
+.pol-enter header{ animation:polSlideDown .65s var(--pol-ease) both; }
+.pol-enter .map-line{ animation:polFadeIn .9s .1s var(--pol-ease) both; }
+.pol-enter .dice-zone{ animation:polItemIn .65s .12s var(--pol-ease) both; }
+.pol-enter .collection{ animation:polItemIn .65s .22s var(--pol-ease) both; }
+.pol-enter .portals{ animation:polItemIn .65s .3s var(--pol-ease) both; }
+.pol-enter footer{ animation:polFadeIn .8s .45s var(--pol-ease) both; }
+@keyframes polSlideDown{
+  from{ opacity:0; transform:translateY(-26px); }
+  to{ opacity:1; transform:none; }
+}
+@keyframes polFadeIn{ from{ opacity:0 } to{ opacity:1 } }
+
+/* ---------- 19. 按钮点击涟漪（polish.js 注入） ---------- */
+.pol-ripple{
+  position:absolute; border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle,#ffffff4d,#ffffff00 70%);
+  transform:scale(0); animation:polRipple .6s var(--pol-ease) forwards;
+}
+@keyframes polRipple{ to{ transform:scale(2.8); opacity:0; } }
+
+/* ---------- 20. 入场封面（登录 / 加载页） ---------- */
+#stellar-entry .cover-artboard{ animation:polCoverIn 1.1s var(--pol-ease) both; }
+@keyframes polCoverIn{
+  from{ opacity:0; transform:scale(1.035); }
+  to{ opacity:1; transform:none; }
+}
+#stellar-entry .provider{ transition:background .25s,transform .25s var(--pol-ease),box-shadow .25s; }
+#stellar-entry .provider:hover{
+  background:rgb(255 247 227 / .1); transform:scale(1.012);
+  box-shadow:0 0 0 1px #ffe9b852,0 0 26px #ffe9b829;
+}
+#stellar-entry .provider:active{ transform:scale(.99); }
+#stellar-entry .pane{ animation:polItemIn .7s .2s var(--pol-ease) both; }
+#stellar-entry progress::-webkit-progress-value{
+  background:linear-gradient(90deg,#8f6fe8,#d9b8ff);
+  box-shadow:0 0 12px #b49cf7aa;
+}
+#stellar-entry .note{ animation:polItemIn .7s .45s var(--pol-ease) both; }
+#stellar-entry .orient img{ animation:polOrientTip 2.4s ease-in-out infinite; }
+@keyframes polOrientTip{
+  0%,100%{ transform:rotate(0deg); }
+  50%{ transform:rotate(-8deg); }
+}
+
+/* ---------- 21. 卡片墙 / 图鉴网格 stagger 入场 ---------- */
+.cards-grid .card{ animation:polItemIn .45s var(--pol-ease) backwards; }
+.cards-grid .card:nth-child(6n+1){ animation-delay:.02s }
+.cards-grid .card:nth-child(6n+2){ animation-delay:.06s }
+.cards-grid .card:nth-child(6n+3){ animation-delay:.10s }
+.cards-grid .card:nth-child(6n+4){ animation-delay:.14s }
+.cards-grid .card:nth-child(6n+5){ animation-delay:.18s }
+.cards-grid .card:nth-child(6n+6){ animation-delay:.22s }
+.batch-list .card{ animation:polItemIn .45s var(--pol-ease) backwards; }
+.batch-list .card:nth-child(n){ animation-delay:.04s }
+
+/* ---------- 22. 减少动态偏好：全部增强动效让位于系统设置 ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
+
+/* ============================================================
+   23. 抽卡结果：悬停位移不再被滚动容器裁切
+   原因：.batch-list{max-height:440px;overflow:auto} 与
+        .card:hover{translateY(-6px)} 叠加 → 卡片顶边被切掉。
+   方案：容器留出顶部安全内边距 + 收敛悬停位移为「小幅上浮 + 轻放大」，
+        并把纵向光晕交给阴影表达，位移量控制在内边距之内。
+   ============================================================ */
+.batch-list{
+  /* 顶部安全区：容纳 hover 上浮与入场 translateY，避免裁切 */
+  padding:18px 12px 22px;
+  max-height:476px;
+  scroll-padding:18px;
+  overscroll-behavior:contain;
+}
+/* 结果列表内的卡牌：位移收敛到 3px（远小于 18px 安全区） */
+.batch-list .card:hover:not(.locked){
+  transform:translateY(-3px) scale(1.018);
+  box-shadow:0 18px 38px #000b,inset 0 0 0 3px #ad9a5f38,0 0 26px #e4c88538;
+}
+.batch-list .card:active:not(.locked){
+  transform:translateY(-1px) scale(.995);
+}
+/* 单抽结果：容器本身不滚动，但 dialog 是 overflow:auto，
+   入场动画 polCardReveal 有 translateY(-8px) 过冲 → 同样留出顶部空间 */
+.draw-result{
+  padding-top:12px;
+  margin-top:-12px;
+}
+.draw-result .card:hover:not(.locked){
+  transform:translateY(-4px) scale(1.012);
+}
+.dialog{ scroll-padding:32px; }
+/* 十连结果多行时，滚动条不压住卡片阴影 */
+.batch-list::-webkit-scrollbar{ width:10px; }
+.batch-list::-webkit-scrollbar-thumb{
+  background:#41598a88; border-radius:99px;
+  border:3px solid transparent; background-clip:content-box;
+}
+
+/* ============================================================
+   24. 历史记录入口提升到顶部导航（原 footer 降级为次要入口）
+   ============================================================ */
+header nav .pol-nav-history{
+  /* 复用 nav button 圆形基座：隐藏文字标签，仅保留时钟图标 */
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:0; color:transparent;
+}
+.pol-nav-ico{
+  display:inline-flex; width:38px; height:38px;
+  color:#91c8ec;
+  filter:drop-shadow(0 0 6px #6aa9fb55);
+  transition:transform .45s var(--pol-ease),filter .3s;
+}
+.pol-nav-ico svg{ width:100%; height:100%; }
+header nav .pol-nav-history:hover:not(:disabled) .pol-nav-ico{
+  transform:rotate(-180deg);
+  filter:drop-shadow(0 0 10px #8ec4ffaa);
+}
+header nav .pol-nav-history:focus-visible{
+  outline:2px solid #9be8ff; outline-offset:3px;
+}
+50%{ transform:scale(1.28); opacity:.55; }
+}

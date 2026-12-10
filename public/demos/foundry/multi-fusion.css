@@ -1,0 +1,77 @@
+/* 多卡搭建：仍采用原有深蓝面板与金色卡牌视觉。 */
+.fusion-slot {
+  overflow: hidden;
+  padding-inline: 10px;
+}
+.multi-card-window {
+  display: grid;
+  justify-items: center;
+}
+.fusion-slots .multi-card-window > .card {
+  width: min(320px, 100%);
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.multi-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 38px;
+  margin-top: 6px;
+}
+.multi-arrow {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  min-width: 44px;
+  min-height: 38px;
+  padding: 0;
+  border: 1px solid #8697bd66;
+  border-radius: 9px;
+  background: #263657c9;
+  color: #cfdaff;
+  font-size: 26px;
+  line-height: 1;
+}
+.multi-arrow:hover{background:#4c5683;color:white;border-color:#9cc8f4}
+.multi-position{margin:0;color:#b1c8e5;font-size:14px;text-align:center}
+.fusion-slot .multi-remove{z-index:4}
+.multi-tip{font-size:14px;color:#98acca;margin:-6px 0 13px;line-height:1.4}
+.multi-candidate{position:relative;display:flex;flex-direction:column;align-items:center}
+.multi-candidate.chosen>.card{outline:2px solid #7ee3ed;outline-offset:2px}
+.multi-selected-mark{font-size:13px;color:#a4f5de;margin:5px auto 0}
+.multi-overview{width:100%;max-height:344px;overflow-y:auto;margin:12px 0;display:flex;flex-direction:column;gap:8px}
+.multi-overview-group{font-size:15px;line-height:1.45;border-bottom:1px solid #7284ab2d;padding-bottom:6px}
+.multi-overview-group strong{display:block;color:#d9c392;font-size:13px;margin-bottom:2px}
+.multi-overview-group span{display:block;color:#afc5e6;overflow-wrap:anywhere}
+.fusion-preview>.badge{align-self:flex-start}
+
+/* 工作台展开卡牌墙：在原工作台内铺开候选卡，保留其他搭建机制。 */
+.dialog:has(> .fusion-layout) { width: 1736px; }
+.fusion-layout {
+  position: relative;
+  grid-template-columns: 320px minmax(0, 1fr) 336px;
+}
+.fusion-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fusion-layout > .fusion-preview { align-self: start; }
+.fusion-expand-btn{display:block;margin-top:12px;padding:10px 0;color:#bce4ff;font-size:19px}
+.fusion-expanded-panel{position:absolute;z-index:22;inset:0;min-height:570px;max-height:100%;display:flex;flex-direction:column;gap:12px;border:1px solid #7391c180;border-radius:20px;background:linear-gradient(145deg,#15243dfb,#101a33fd);box-shadow:0 15px 55px #000b;padding:22px 25px;overflow:hidden}
+.fusion-expanded-head{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.fusion-expanded-head h3{font-size:28px;margin:0 0 6px;color:#edf3ff}
+.fusion-expanded-head p{font-size:16px;margin:0;color:#9cb4d6}
+.fusion-collapse-btn{min-height:50px!important;font-size:19px!important;white-space:nowrap}
+.fusion-expanded-tabs{display:flex;flex-wrap:wrap;gap:9px}
+.fusion-expanded-tabs button{font-size:17px;border:1px solid #687fa06e;border-radius:9px;padding:10px 14px;background:#1a2945;color:#aebfdf}
+.fusion-expanded-tabs button.selected{color:#b5f4f6;border-color:#6edce2;background:#23455b}
+.fusion-expanded-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-content:start;gap:18px 13px;overflow-y:auto;min-height:0;flex:1;padding:9px 8px 18px 3px}
+.fusion-expanded-candidate{min-width:0;cursor:pointer}
+.fusion-expanded-candidate>.card{width:100%;max-width:175px;height:auto;margin:0 auto;flex:0 0 auto}
+.fusion-expanded-candidate .fusion-expanded-choice{font-size:13px;color:#9eafca;text-align:center;margin-top:9px}
+.fusion-expanded-candidate .fusion-expanded-choice.is-selected{color:#8bf2df;font-weight:700}
+.fusion-expanded-custom{max-height:155px;overflow:auto}
+.fusion-expanded-custom .form-label{margin:0 0 5px}
+.fusion-expanded-custom .custom-input{min-height:70px}
+
+.fusion-slot-prompt { font-size: 17px; }

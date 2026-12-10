@@ -1,0 +1,411 @@
+/* ============================================================
+   polish-daily.css — 每日任务可视化进度层
+   仅作用于「每日任务」弹窗（.pd-panel），不影响成就/其它列表。
+   令牌沿用 polish.css / polish-lists.css，保持配色与圆角一致。
+   ============================================================ */
+
+:root{
+  --pd-gold:#e8c268;
+  --pd-gold-hi:#ffe1a0;
+  --pd-cyan:#70e6f1;
+  --pd-cyan-hi:#9be8ff;
+  --pd-ink:#f1f4ff;
+  --pd-sub:#a8bad9;
+  --pd-faint:#7e92b6;
+  --pd-track:#0d1730;
+  --pd-line:#54709e4d;
+}
+
+/* ---------- 顶部：当日整体完成度汇总 ---------- */
+.pd-summary{
+  position:relative;
+  display:flex; align-items:center; gap:24px;
+  padding:22px 26px;
+  margin:0 0 22px;
+  border:1px solid var(--pd-line);
+  border-radius:18px;
+  background:
+    radial-gradient(130% 150% at 6% 0%,#2b3f6bcc 0%,transparent 56%),
+    linear-gradient(150deg,#1a2a4bdd,#111c33ef);
+  box-shadow:inset 0 1px 0 #ffffff14,0 12px 30px #02071780;
+  overflow:hidden;
+  animation:pdSummaryIn .55s var(--pol-ease) both;
+}
+.pd-summary::before{
+  content:""; position:absolute; left:0; top:0; bottom:0; width:3px;
+  background:linear-gradient(180deg,var(--pd-cyan),#5eb9e4 45%,transparent);
+  opacity:.75;
+}
+
+/* 环形进度 */
+.pd-ring-wrap{ position:relative; flex:0 0 auto; width:104px; height:104px; }
+.pd-ring{ width:100%; height:100%; transform:rotate(-90deg); display:block; }
+.pd-ring-track{
+  fill:none; stroke:#0d1730; stroke-width:9;
+}
+.pd-ring-outline{ fill:none; stroke:#4a628e40; stroke-width:1; }
+.pd-ring-fill{
+  fill:none; stroke:url(#pdRingGrad); stroke-width:9; stroke-linecap:round;
+  transition:stroke-dashoffset .85s var(--pol-ease);
+  filter:drop-shadow(0 0 6px #70e6f166);
+}
+.pd-ring-num{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  gap:1px; font-variant-numeric:tabular-nums;
+}
+.pd-ring-num b{ font-size:29px; font-weight:800; color:var(--pd-ink); letter-spacing:-.01em; }
+.pd-ring-num i{ font-size:14px; font-style:normal; color:var(--pd-sub); margin-top:5px; }
+
+/* 文案区 */
+.pd-summary-copy{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:7px; }
+.pd-eyebrow{
+  font-size:12px; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--pd-faint); font-weight:600;
+}
+.pd-headline{
+  margin:0; font-size:25px; font-weight:800; color:var(--pd-ink);
+  line-height:1.28; letter-spacing:.01em;
+}
+.pd-headline b{ color:var(--pd-cyan-hi); font-variant-numeric:tabular-nums; }
+.pd-headline span{ color:var(--pd-sub); font-weight:600; font-variant-numeric:tabular-nums; }
+.pd-subline{ margin:0; font-size:15px; color:var(--pd-sub); line-height:1.6; }
+
+/* 统计 chips */
+.pd-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:5px; }
+.pd-chip{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:5px 12px; border-radius:99px;
+  border:1px solid var(--pd-line);
+  background:#0f1a33b8;
+  font-size:13.5px; color:var(--pd-sub); font-weight:600;
+  transition:border-color .25s,color .25s,background .25s,transform .25s var(--pol-ease);
+}
+.pd-chip b{ font-variant-numeric:tabular-nums; color:var(--pd-ink); font-weight:800; }
+.pd-chip[data-k="done"]{ border-color:#70e6f14d; }
+.pd-chip[data-k="done"] b{ color:var(--pd-cyan-hi); }
+.pd-chip[data-k="claim"]{ border-color:#e8c26866; background:#2a2211b8; }
+.pd-chip[data-k="claim"] b{ color:var(--pd-gold-hi); }
+.pd-chip[data-k="left"] b{ color:var(--pd-sub); }
+.pd-chip.pd-chip-hot{
+  border-color:#e8c268b3; color:#ffe9b8;
+  box-shadow:0 0 14px #e8c26829;
+  animation:pdChipPulse 2s var(--pol-ease) infinite;
+}
+.pd-chip.pd-chip-off{ opacity:.5; }
+
+/* 全部完成态 */
+.pd-summary.pd-all-done{
+  border-color:#e8c26880;
+  background:
+    radial-gradient(130% 150% at 6% 0%,#5c4a22b3 0%,transparent 58%),
+    linear-gradient(150deg,#2b2413d9,#141d33ef);
+}
+.pd-summary.pd-all-done::before{
+  background:linear-gradient(180deg,var(--pd-gold-hi),var(--pd-gold) 50%,transparent);
+}
+.pd-summary.pd-all-done .pd-headline b{ color:var(--pd-gold-hi); }
+.pd-summary.pd-all-done::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(105deg,transparent 36%,#ffe1a029 50%,transparent 64%);
+  transform:translateX(-105%);
+  animation:pdSheen 2.4s .45s var(--pol-ease) 2;
+}
+
+/* 空状态 */
+.pd-summary.pd-is-empty{ justify-content:flex-start; gap:18px; }
+.pd-empty-icon{
+  flex:0 0 auto; width:56px; height:56px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:25px; color:var(--pd-gold);
+  border:1px solid #9d8a5e66;
+  background:radial-gradient(circle at 32% 26%,#3a4a72,#1a2540 72%);
+  box-shadow:inset 0 1px 0 #ffffff1f;
+}
+
+/* ---------- 行内：进度可视化 ---------- */
+/* 每日任务弹窗内改用本层富进度条，隐藏 polish-lists 注入的简版条，避免重复 */
+.pd-panel .task-progress14 > .pol-progress{ display:none; }
+.pd-panel .pd-prog{
+  display:flex; flex-direction:column; align-items:flex-end; gap:7px;
+  min-width:138px;
+}
+.pd-count{
+  display:inline-flex; align-items:baseline; gap:7px;
+  font-size:15px; color:var(--pd-sub); font-weight:600;
+  font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+.pd-count b{
+  font-size:18px; font-weight:800; color:var(--pd-ink);
+  font-variant-numeric:tabular-nums; letter-spacing:-.01em;
+  transition:color .3s;
+}
+.pd-count em{ font-style:normal; color:var(--pd-cyan-hi); font-weight:700; }
+.pd-st-claimed .pd-count em{ color:var(--pd-cyan-hi); }
+.pd-st-claimable .pd-count em{ color:var(--pd-gold-hi); }
+.pd-st-active .pd-count em{ color:var(--pd-faint); }
+
+/* 进度条：transform 驱动，GPU 友好 */
+.pd-panel .pd-bar{
+  display:block; position:relative;
+  width:clamp(104px,26vw,140px); height:8px; border-radius:99px;
+  background:var(--pd-track);
+  border:1px solid #4a628e59;
+  overflow:hidden;
+  box-shadow:inset 0 1px 2px #02071799;
+}
+.pd-panel .pd-bar > i{
+  display:block; width:100%!important; height:100%;
+  border-radius:99px;
+  transform-origin:left center; transform:scaleX(0);
+  background:linear-gradient(90deg,#4f9fd4,#9be8ff);
+  box-shadow:0 0 9px #70e6f159;
+  transition:transform .78s var(--pol-ease),background .35s,box-shadow .35s;
+}
+/* 0% 时给出极轻的轨道提示，不留死白 */
+.pd-panel .pd-bar[data-pct="0"]::after{
+  content:""; position:absolute; left:2px; top:50%; width:4px; height:4px;
+  margin-top:-2px; border-radius:99px; background:#5d7bab66;
+}
+
+/* 状态色 */
+.pd-panel .pd-st-claimed .pd-bar > i{
+  background:linear-gradient(90deg,#3fbfae,#70e6f1);
+  box-shadow:0 0 10px #70e6f173;
+}
+.pd-panel .pd-st-claimed .pd-count b{ color:var(--pd-cyan-hi); }
+.pd-panel .pd-st-claimable .pd-bar > i{
+  background:linear-gradient(90deg,#d9a94e,var(--pd-gold-hi));
+  box-shadow:0 0 12px #e8c268a6;
+}
+.pd-panel .pd-st-claimable .pd-count b{ color:var(--pd-gold-hi); }
+
+/* 状态胶囊 */
+.pd-pill{
+  display:inline-flex; align-items:center; gap:5px;
+  padding:3px 10px; border-radius:99px;
+  font-size:12.5px; font-weight:700; letter-spacing:.03em;
+  border:1px solid var(--pd-line); color:var(--pd-faint);
+  background:#0f1a33a6; white-space:nowrap;
+  transition:color .3s,border-color .3s,background .3s,box-shadow .3s;
+}
+.pd-pill svg{ width:12px; height:12px; flex:0 0 auto; }
+.pd-pill svg path{ stroke-dasharray:22; stroke-dashoffset:0; }
+.pd-st-claimed .pd-pill{ color:var(--pd-cyan-hi); border-color:#70e6f14d; background:#12303ab8; }
+.pd-st-action  .pd-pill{ color:var(--pd-gold-hi); border-color:#e8c26859; background:#2a2211a6; }
+.pd-st-claimable .pd-pill{
+  color:#1d1708; border-color:transparent;
+  background:linear-gradient(140deg,var(--pd-gold-hi),var(--pd-gold));
+  box-shadow:0 0 16px #e8c26866;
+  animation:pdChipPulse 1.9s var(--pol-ease) infinite;
+}
+
+/* 行级状态强调 */
+.pd-panel .pd-st-claimable{
+  border-color:#e8c26873;
+  background:linear-gradient(150deg,#33290fe6,#171f38f2);
+  box-shadow:0 0 0 1px #e8c26826,0 10px 26px #02071780;
+}
+.pd-panel .pd-st-claimed{ border-color:#70e6f140; }
+.pd-panel .pd-st-active .pd-count b{ color:var(--pd-faint); }
+
+/* 完成时的一次性弹跳 + 金色闪光 */
+.pd-panel .task-row14.pd-pop{ position:relative; }
+.pd-panel .task-row14.pd-pop::after{
+  content:""; position:absolute; inset:-1px; border-radius:inherit;
+  pointer-events:none;
+  box-shadow:0 0 0 2px #ffe1a0b3,0 0 34px #e8c26866;
+  animation:pdFlash .8s var(--pol-ease) forwards;
+}
+.pd-pop .pd-pill svg path{ stroke-dashoffset:22; animation:pdCheckDraw .48s .14s var(--pol-ease) forwards; }
+
+/* ---------- 关键帧 ---------- */
+@keyframes pdSummaryIn{
+  from{ opacity:0; transform:translateY(-12px) scale(.985); }
+  to{ opacity:1; transform:none; }
+}
+@keyframes pdRowIn{
+  from{ opacity:0; transform:translateY(14px); }
+  to{ opacity:1; transform:none; }
+}
+@keyframes pdPop{
+  0%{ transform:scale(1); }
+  32%{ transform:scale(1.022); }
+  62%{ transform:scale(.992); }
+  100%{ transform:scale(1); }
+}
+@keyframes pdFlash{
+  0%{ opacity:0; }
+  28%{ opacity:1; }
+  100%{ opacity:0; }
+}
+@keyframes pdCheckDraw{ to{ stroke-dashoffset:0; } }
+@keyframes pdSheen{
+  0%{ transform:translateX(-105%); }
+  100%{ transform:translateX(105%); }
+}
+@keyframes pdChipPulse{
+  0%,100%{ transform:translateY(0); }
+  50%{ transform:translateY(-2px); }
+}
+
+/* ---------- 每日 / 棋盘 双标签页 ---------- */
+.pd-tabs{
+  display:flex; gap:12px;
+  margin:4px 0 20px;
+}
+.pd-tab{
+  position:relative; flex:1 1 0; min-width:0;
+  display:flex; flex-direction:column; gap:9px;
+  padding:14px 18px 12px;
+  border:1px solid var(--pd-line);
+  border-radius:14px;
+  background:linear-gradient(150deg,#16233fd9,#101a30ef);
+  color:var(--pd-sub);
+  text-align:left; cursor:pointer;
+  transition:border-color .28s,background .28s,box-shadow .28s,transform .25s var(--pol-ease),color .28s;
+}
+.pd-tab:hover{ border-color:#7fa4e0aa; transform:translateY(-2px); }
+.pd-tab:focus-visible{ outline:2px solid var(--pd-cyan-hi); outline-offset:2px; }
+.pd-tab-copy{ display:flex; align-items:baseline; gap:10px; min-width:0; }
+.pd-tab-copy b{ font-size:18px; font-weight:800; color:var(--pd-sub); letter-spacing:.02em; transition:color .28s; }
+.pd-tab-copy small{ font-size:13px; color:var(--pd-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pd-tab-track{
+  display:block; height:5px; border-radius:99px;
+  background:var(--pd-track); border:1px solid #4a628e4d; overflow:hidden;
+}
+.pd-tab-track > i{
+  display:block; width:100%; height:100%;
+  transform-origin:left center;
+  background:linear-gradient(90deg,#4f9fd4,var(--pd-cyan-hi));
+  box-shadow:0 0 8px #70e6f159;
+  transition:transform .8s var(--pol-ease);
+}
+.pd-tab.pd-tab-on{
+  border-color:#70e6f173;
+  background:
+    radial-gradient(120% 160% at 8% 0%,#24406bcc 0%,transparent 58%),
+    linear-gradient(150deg,#1c2f54f2,#111d36f7);
+  box-shadow:0 0 0 1px #70e6f126,0 10px 24px #02071780;
+  color:var(--pd-ink);
+}
+.pd-tab.pd-tab-on .pd-tab-copy b{ color:var(--pd-cyan-hi); }
+.pd-tab[data-tab="board"].pd-tab-on .pd-tab-track > i{
+  background:linear-gradient(90deg,#d9a94e,var(--pd-gold-hi));
+  box-shadow:0 0 9px #e8c26899;
+}
+/* 有待完成棋盘任务时的金色呼吸点 */
+.pd-tab-hot{
+  position:absolute; top:12px; right:13px;
+  width:9px; height:9px; border-radius:50%;
+  background:var(--pd-gold-hi);
+  box-shadow:0 0 10px #e8c268cc;
+  animation:pdChipPulse 1.8s var(--pol-ease) infinite;
+}
+
+/* 面板与 stagger 入场（手动切换标签时由 JS 重放） */
+.pd-tabpane{ min-width:0; }
+.pd-tabpane[hidden]{ display:none; }
+/* 标签已承担分区标题职责，pane 内隐藏原分组标题避免重复 */
+.pd-tabpane > .section-title14{ display:none; }
+/* 棋盘标签页激活时隐藏每日环形汇总（由 pd-board-sum 接管） */
+.pd-panel.pd-on-board .pd-summary{ display:none; }
+.pd-tabpane.pd-pane-anim > *{ animation:pdRowIn .42s var(--pol-ease) backwards; }
+.pd-tabpane.pd-pane-anim > *:nth-child(1){ animation-delay:.02s }
+.pd-tabpane.pd-pane-anim > *:nth-child(2){ animation-delay:.06s }
+.pd-tabpane.pd-pane-anim > *:nth-child(3){ animation-delay:.1s }
+.pd-tabpane.pd-pane-anim > *:nth-child(4){ animation-delay:.14s }
+.pd-tabpane.pd-pane-anim > *:nth-child(5){ animation-delay:.18s }
+.pd-tabpane.pd-pane-anim > *:nth-child(n+6){ animation-delay:.22s }
+
+/* 棋盘任务面板顶部：累计进度汇总条 */
+.pd-board-sum{
+  display:flex; align-items:center; gap:16px;
+  padding:15px 20px; margin:0 0 18px;
+  border:1px solid #9d8a5e4d;
+  border-radius:14px;
+  background:
+    radial-gradient(120% 150% at 4% 0%,#3d33199c 0%,transparent 55%),
+    linear-gradient(150deg,#221d12d9,#141d33ef);
+  box-shadow:inset 0 1px 0 #ffffff10;
+  animation:pdSummaryIn .5s var(--pol-ease) both;
+}
+.pd-board-copy{
+  flex:1 1 auto; min-width:0;
+  font-size:15px; color:var(--pd-sub); line-height:1.55;
+}
+.pd-board-copy b{
+  display:block; font-size:13px; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--pd-gold); font-weight:700; margin-bottom:3px;
+}
+.pd-board-copy em{ font-style:normal; color:var(--pd-gold-hi); font-weight:800; font-variant-numeric:tabular-nums; }
+.pd-board-sum .pd-bar{
+  flex:0 0 clamp(110px,22vw,180px); height:8px; border-radius:99px;
+  position:relative; background:var(--pd-track);
+  border:1px solid #4a628e59; overflow:hidden;
+}
+.pd-board-sum .pd-bar > i{
+  display:block; width:100%; height:100%; border-radius:99px;
+  transform-origin:left center; transform:scaleX(0);
+  background:linear-gradient(90deg,#d9a94e,var(--pd-gold-hi));
+  box-shadow:0 0 10px #e8c26899;
+  transition:transform .8s var(--pol-ease);
+}
+.pd-board-sum.pd-board-done .pd-bar > i{
+  background:linear-gradient(90deg,#3fbfae,var(--pd-cyan-hi));
+  box-shadow:0 0 10px #70e6f188;
+}
+.pd-board-pct{
+  flex:0 0 auto; font-style:normal; font-weight:800; font-size:16px;
+  color:var(--pd-gold-hi); font-variant-numeric:tabular-nums; min-width:44px; text-align:right;
+}
+.pd-board-sum.pd-board-done .pd-board-pct{ color:var(--pd-cyan-hi); }
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1100px) and (pointer:coarse) and (any-hover:none){
+  .pd-summary{ gap:18px; padding:20px 22px; }
+  .pd-ring-wrap{ width:90px; height:90px; }
+  .pd-ring-num b{ font-size:25px; }
+  .pd-headline{ font-size:22px; }
+  .pd-panel .pd-prog{ min-width:120px; }
+  .pd-tabs{ gap:10px; }
+  .pd-tab{ padding:12px 14px 10px; }
+  .pd-tab-copy b{ font-size:16px; }
+  .pd-tab-copy small{ display:none; }
+  .pd-board-sum{ flex-wrap:wrap; gap:10px 16px; }
+  .pd-board-sum .pd-bar{ flex:1 1 120px; }
+}
+@media (max-width:680px) and (pointer:coarse) and (any-hover:none){
+  .pd-summary{ flex-direction:column; align-items:flex-start; gap:16px; }
+  .pd-ring-wrap{ width:84px; height:84px; }
+  .pd-summary-copy{ width:100%; }
+  .pd-panel .pd-prog{ align-items:flex-start; min-width:0; width:100%; }
+  .pd-panel .pd-bar{ width:100%; max-width:260px; }
+  .pd-chips{ gap:6px; }
+  .pd-chip{ font-size:12.5px; padding:4px 10px; }
+}
+
+/* ---------- 动效让位 ---------- */
+@media (prefers-reduced-motion:reduce){
+  .pd-summary,.pd-summary.pd-all-done::after,.pd-chip.pd-chip-hot,.pd-st-claimable .pd-pill{ animation:none; }
+  .pd-ring-fill,.pd-panel .pd-bar > i{ transition:none; }
+  .pd-panel .task-row14.pd-pop::after{ animation:none; opacity:0; }
+  .pd-tab,.pd-tab:hover{ transition:none; transform:none; }
+  .pd-tab-track > i,.pd-board-sum .pd-bar > i{ transition:none; }
+  .pd-tab-hot{ animation:none; }
+  .pd-tabpane.pd-pane-anim > *{ animation:none; }
+  .pd-board-sum{ animation:none; }
+}
+.reduce-motion .pd-summary,
+.reduce-motion .pd-summary.pd-all-done::after,
+.reduce-motion .pd-chip.pd-chip-hot,
+.reduce-motion .pd-st-claimable .pd-pill{ animation:none; }
+.reduce-motion .pd-ring-fill,
+.reduce-motion .pd-panel .pd-bar > i{ transition:none; }
+.reduce-motion .pd-panel .task-row14.pd-pop::after{ animation:none; opacity:0; }
+.reduce-motion .pd-pop .pd-pill svg path{ animation:none; stroke-dashoffset:0; }
+.reduce-motion .pd-tab,.reduce-motion .pd-tab:hover{ transition:none; transform:none; }
+.reduce-motion .pd-tab-track > i,
+.reduce-motion .pd-board-sum .pd-bar > i{ transition:none; }
+.reduce-motion .pd-tab-hot{ animation:none; }
+.reduce-motion .pd-tabpane.pd-pane-anim > *{ animation:none; }
+.reduce-motion .pd-board-sum{ animation:none; }

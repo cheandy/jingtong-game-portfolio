@@ -1,12 +1,59 @@
 'use strict';
 const REFERENCE_TYPES=['世界观','美术风格','核心玩法','特色机制','互动方式'];
-const normalizeReference=s=>String(s||'').normalize('NFKC').replace(/[\s·：:—-]/g,'').toLowerCase();
+const normalizeReference=s=>String(s||'').normalize('NFKC').replace(/[\s·：:—\-]/g,'').toLowerCase();
 const referenceAlias=s=>normalizeReference(s==='道德设定'?'道德抉择':s);
-function matchReferenceGames(ids){const selected=ids.map(id=>CARDS[id]).filter(c=>c&&c.type<5);return GAME_REFERENCES.map(game=>{const matched=selected.filter(c=>game.tags[c.type].some(t=>referenceAlias(t)===referenceAlias(c.name)));return {game,matched,count:matched.length,full:matched.length===5}}).filter(r=>r.count>=3&&r.matched.some(c=>c.type===0)&&r.matched.some(c=>c.type===2)).sort((a,b)=>b.count-a.count||Number(b.matched.some(c=>c.type===3))-Number(a.matched.some(c=>c.type===3))||a.game.sourceRow-b.game.sourceRow)}
-function referencePicture(game){if(game.image)return `<img class="reference-image" src="${esc(game.image)}" alt="${esc(game.name)}${game.imageKind==='official-screenshot'?'官方截图':'商店宣传图'}">`;const world=CARDS.find(c=>c.type===0&&game.tags[0].some(t=>referenceAlias(t)===referenceAlias(c.name)))||CARDS[0];return `<div class="reference-illustration">${art(world)}<span>标签示意图 · 非游戏截图</span></div>`}
-function referencePanel(idea){const matches=matchReferenceGames(idea.cards);if(!matches.length)return '<section class="reference-panel empty-reference"><span class="eyebrow">GAME REFERENCES</span><h3>相近游戏参考</h3><div class="reference-empty-star">✦</div><h4>这组灵感，等待你的新解法</h4><p>参考表中暂未找到足够相近的组合。你仍可保存和发布自己的游戏创意。</p><small>参考匹配需世界观、核心玩法及至少另一类标签吻合；不会强行推荐无关游戏。</small></section>';const {game,matched,count,full}=matches[0];return `<section class="reference-panel"><div class="reference-heading"><div><span class="eyebrow">GAME REFERENCES</span><h3>相近游戏参考</h3></div><span class="reference-level">${count}/5 类标签吻合</span></div><div class="reference-cover">${referencePicture(game)}<span class="reference-cover-label">${game.image?'游戏实景 / 宣传图':'卡牌插画示意'}</span></div><div class="reference-game-title"><h4>${esc(game.name)}</h4><span>${full?'完整标签对应':'部分标签相近'}</span></div><p class="reference-description">${esc(game.description)}</p><div class="reference-matched">${matched.map(c=>`<span>✓ ${esc(c.name)}</span>`).join('')}</div><div class="reference-meta"><span>依据：卡牌内容表 · 参考游戏 · 第 ${game.sourceRow} 行</span><button class="text-button" data-reference-game="${game.id}">查看游戏资料 ›</button></div>${matches.length>1?`<div class="reference-others"><small>还有 ${matches.length-1} 款标签相近的游戏</small>${matches.slice(1,3).map(r=>`<button data-reference-game="${r.game.id}">${esc(r.game.name)} <span>${r.count}/5 类</span></button>`).join('')}</div>`:''}<p class="reference-footnote">相近标签仅供创作参考；你的搭建结果仍是可编辑的原创游戏设想。</p></section>`}
+// 只在所有已选基础卡牌都存在于游戏的对应类别标签时，才认定为相近游戏。
+// 自定义卡由玩家填写、没有标准化游戏标签，因此不纳入相似性筛选。
+function matchReferenceGames(ids){
+  const selected=[...new Set((Array.isArray(ids)?ids:[]).map(Number))].map(id=>CARDS[id]).filter(c=>c&&c.type<5);
+  if(!selected.length)return [];
+  return GAME_REFERENCES.filter(game=>selected.every(card=>(game.tags[card.type]||[]).some(tag=>referenceAlias(tag)===referenceAlias(card.name))))
+    .map(game=>({game,matched:selected,count:selected.length,full:true}))
+    .sort((a,b)=>a.game.sourceRow-b.game.sourceRow);
+}
+function referencePicture(game){
+  if(game.image)return `<img class="reference-image" src="${esc(game.image)}" alt="${esc(game.name)}宣传海报" loading="lazy">`;
+  return '<div class="reference-illustration"><span>暂无海报</span></div>';
+}
+function referencePanel(idea,page=0){
+  const matches=matchReferenceGames(idea?.cards||[]);
+  if(!matches.length){return `<section class="reference-panel empty-reference"><span class="eyebrow">GAME REFERENCES</span><h3>相近游戏参考</h3><div class="reference-empty-star">✦</div><h4>这组灵感，等待你的新解法</h4><p>目前没有游戏包含本次搭建的全部基础标签。你仍可保存和发布原创游戏创意。</p><small>筛选规则：所选世界观、美术风格、核心玩法、特色机制、互动方式的每一张卡牌，都必须包含在同一款游戏的对应标签中。自定义内容不参与匹配。</small></section>`}
+  const index=((page%matches.length)+matches.length)%matches.length;
+  const {game,matched}=matches[index];
+  return `<section class="reference-panel" data-reference-index="${index}">
+    <div class="reference-heading"><div><span class="eyebrow">GAME REFERENCES</span><h3>相近游戏参考</h3></div><span class="reference-level">${matched.length}/${matched.length} 张基础卡牌匹配</span></div>
+    <div class="reference-cover">${referencePicture(game)}<span class="reference-cover-label">游戏宣传海报</span></div>
+    <div class="reference-game-title"><h4>${esc(game.name)}</h4><span>全部所选标签匹配</span></div>
+    <p class="reference-description">${esc(game.description)}</p>
+    <div class="reference-matched">${matched.map(c=>`<span>✓ ${esc(c.name)}</span>`).join('')}</div>
+    <div class="reference-navigation">
+      <button class="secondary" data-reference-step="-1" aria-label="上一款相近游戏" ${matches.length===1?'disabled':''}>‹</button>
+      <span>${index+1} / ${matches.length} 款相近游戏</span>
+      <button class="secondary" data-reference-step="1" aria-label="下一款相近游戏" ${matches.length===1?'disabled':''}>›</button>
+    </div>
+    <div class="reference-meta"><button class="text-button" data-reference-game="${game.id}">查看游戏资料 ›</button></div>
+    <p class="reference-footnote">参考游戏仅供灵感对照；原创搭建可以正常保存、编辑和发布。</p>
+  </section>`;
+}
 const priorIdeaPageReferences=ideaPage;
-ideaPage=function(idea=currentIdea){priorIdeaPageReferences(idea);const dialog=$('.dialog');dialog.classList.add('has-game-reference');const layout=$('.result-layout');layout.classList.add('reference-result-layout');layout.children[0].classList.add('idea-editor');layout.children[1].outerHTML=referencePanel(idea);const custom=ideaCustomContent(idea);if(custom)layout.children[0].querySelector('.mini-cards').insertAdjacentHTML('afterend',`<section class="custom-result" aria-label="本次搭建的自定义内容"><h3>自定义灵感</h3><p>${esc(custom)}</p></section>`)};
+ideaPage=function(idea=currentIdea){
+  priorIdeaPageReferences(idea);
+  const dialog=$('.dialog'),layout=$('.result-layout');
+  if(!dialog||!layout)return;
+  dialog.classList.add('has-game-reference');layout.classList.add('reference-result-layout');
+  layout.children[0].classList.add('idea-editor');layout.children[1].outerHTML=referencePanel(idea);
+  const custom=ideaCustomContent(idea);
+  if(custom)layout.children[0].querySelector('.mini-cards')?.insertAdjacentHTML('afterend',`<section class="custom-result" aria-label="本次搭建的自定义内容"><h3>自定义灵感</h3><p>${esc(custom)}</p></section>`);
+};
+document.addEventListener('click',event=>{
+  const btn=event.target.closest('button[data-reference-step]');
+  if(!btn||btn.disabled)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  // 翻页前先同步用户正在编辑的作品信息，确保按钮不会清空文本框。
+  if(typeof syncIdea==='function')syncIdea();
+  const panel=document.querySelector('.reference-panel');if(!panel||!currentIdea)return;
+  panel.outerHTML=referencePanel(currentIdea,Number(panel.dataset.referenceIndex||0)+Number(btn.dataset.referenceStep));
+},true);
 const priorFusionReferences=fusion;
 fusion=function(){priorFusionReferences();$('.dialog-head').insertAdjacentHTML('beforeend','<button class="secondary example-preset" data-action="load-cyberpunk-example">装入《赛博朋克 2077》示例卡组</button>')};
 const CYBERPUNK_EXAMPLE_CODES=['T10','A02','G01','S01','I01'];
@@ -15,5 +62,5 @@ if(!state.referenceExampleSeeded)ensureCyberpunkExample();
 actions['load-cyberpunk-example']=()=>{ensureCyberpunkExample();state.slots=[...CYBERPUNK_EXAMPLE_CODES.map(code=>CARDS.find(c=>c.code===code).id),null];activeType=0;save();update();fusion();toast('示例卡组已装入，点击“完成搭建”查看相近游戏')};
 actions.fusion=fusion;
 actions['back-reference-result']=()=>ideaPage(currentIdea);
-document.addEventListener('click',e=>{const button=e.target.closest('button[data-reference-game]');if(!button)return;syncIdea();const game=GAME_REFERENCES.find(g=>g.id===button.dataset.referenceGame);if(!game)return;show('reference-game','参考游戏档案','来自卡牌内容表的游戏标签对应关系',`<div class="reference-detail"><div class="reference-detail-art">${referencePicture(game)}</div><div><span class="eyebrow">GAME PROFILE</span><h3>${esc(game.name)}</h3><p class="subtitle">${esc(game.description)}</p><div class="reference-all-tags">${game.tags.map((tags,i)=>`<p><strong>${REFERENCE_TYPES[i]}</strong><span>${esc(tags.join(' / ')||'源表未填写')}</span></p>`).join('')}</div>${game.url?`<a class="reference-source-link" href="${esc(game.url)}" target="_blank" rel="noopener noreferrer">查看官方 / 商店资料 ↗</a>`:''}<p class="community-note">对应关系来自卡牌内容表第 ${game.sourceRow} 行。${game.image?'配图为游戏官方截图或商店宣传图，版权归原权利人。':'配图为标签示意图，非游戏官方截图。'}</p></div></div><div class="actions"><button class="primary" data-action="back-reference-result">返回搭建结果</button></div>`)});
+document.addEventListener('click',e=>{const button=e.target.closest('button[data-reference-game]');if(!button)return;syncIdea();const game=GAME_REFERENCES.find(g=>g.id===button.dataset.referenceGame);if(!game)return;show('reference-game','参考游戏档案','查看游戏介绍与相关标签',`<div class="reference-detail"><div class="reference-detail-art">${referencePicture(game)}</div><div><span class="eyebrow">GAME PROFILE</span><h3>${esc(game.name)}</h3><p class="subtitle">${esc(game.description)}</p><div class="reference-all-tags">${game.tags.map((tags,i)=>`<p><strong>${REFERENCE_TYPES[i]}</strong><span>${esc(tags.join(' / ')||'暂无标签')}</span></p>`).join('')}</div>${game.url?`<a class="reference-source-link" href="${esc(game.url)}" target="_blank" rel="noopener noreferrer">查看官方 / 商店资料 ↗</a>`:''}</div></div><div class="actions"><button class="primary" data-action="back-reference-result">返回搭建结果</button></div>`)});
 update();

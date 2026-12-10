@@ -1,0 +1,32 @@
+/* 官方邮件列表：延续游戏原有的星空、深蓝及淡紫配色 */
+.official-mail-inbox{border:1px solid #647baa65;background:#111e37a0;border-radius:17px;overflow:hidden;min-height:220px}
+.official-mail-header{display:flex;justify-content:space-between;align-items:center;padding:20px 25px;border-bottom:1px solid #6279a34d;color:#e4eafa;font-size:20px;font-weight:600}
+.official-mail-header small{font-size:15px;color:#91a6c9;font-weight:400}
+.official-mail-list{display:flex;flex-direction:column}
+.official-mail-item{display:flex;align-items:center;gap:17px;text-align:left;width:100%;min-height:125px;padding:20px 25px;background:transparent;border:0;border-bottom:1px solid #6279a333;color:#dce5fa;transition:background .15s}
+.official-mail-item:last-child{border-bottom:0}
+.official-mail-item:hover,.official-mail-item:focus-visible{background:#35446b70}
+.official-mail-indicator{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#637694}
+.official-mail-item.is-unread .official-mail-indicator{background:#ff566c;box-shadow:0 0 10px #ff566c88}
+.official-mail-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:7px}
+.official-mail-title{font-size:22px;font-weight:500;color:#c7d3ee}
+.official-mail-item.is-unread .official-mail-title{font-weight:700;color:#fff}
+.official-mail-sender{font-size:15px;color:#c0b2ec}
+.official-mail-summary{font-size:16px;line-height:1.5;color:#9cafd0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.official-mail-side{display:flex;align-items:center;gap:16px;color:#9bafd0;flex-shrink:0;align-self:flex-start}
+.official-mail-side small{font-size:14px}
+.official-mail-chevron{font-size:30px;line-height:1}
+.official-mail-detail{border:1px solid #647baa65;background:#111e37a0;border-radius:17px;padding:24px 27px}
+.official-mail-meta{display:flex;justify-content:space-between;gap:20px;color:#a9bcdf;font-size:16px;padding-bottom:19px;border-bottom:1px solid #647baa55}
+.official-mail-body{padding:23px 0 10px}
+.official-mail-body .subtitle{margin:0 0 26px}
+.official-mail-body .primary{font-size:22px}
+.official-mail-actions{display:flex;justify-content:flex-start;margin-top:26px;border-top:1px solid #647baa55;padding-top:22px}
+.official-mail-actions .secondary{min-height:54px;font-size:18px;padding:10px 18px}
+.official-mail-empty{padding:35px;text-align:center;color:#9cafd0}
+
+/* 只要存在未读邮件，主界面右上角邮箱按钮显示红点。 */
+header nav [data-action="mail"]{position:relative}
+header nav [data-action="mail"].has-unread-mail::after{content:"";position:absolute;right:9px;top:9px;width:11px;height:11px;border-radius:50%;background:#ff566c;border:2px solid #1c2949;box-shadow:0 0 9px #ff566caa;pointer-events:none}
+
+.support-image { display: block; max-width: 100%; max-height: 320px; object-fit: contain; }

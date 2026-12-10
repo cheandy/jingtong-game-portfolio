@@ -110,7 +110,7 @@ async def main():
             dice = game.locator("#diceCount")
             await dice.wait_for()
             assert await game.locator("#board").locator("button, [data-tile]").count() > 0
-            await game.get_by_role("button", name="稍后再看").click()
+            await game.get_by_role("button", name="跳过引导").click()
             before = int(await dice.inner_text())
             roll = game.locator('button[data-action="roll"]').first
             await roll.click()
@@ -130,10 +130,17 @@ async def main():
             assert (await game.locator("#modal-root").inner_text()).strip()
             await game.locator('#modal-root button[data-action="close"]').first.click()
             await game.locator('button[data-action="fusion"]').first.click()
-            await game.locator('button[data-action="load-cyberpunk-example"]').click()
+            cards = await game.locator("body").evaluate("""() => CYBERPUNK_EXAMPLE_CODES.map(code =>
+                CARDS.find(card => card.code === code).id)""")
+            for category, card_id in enumerate(cards):
+                await game.locator(f'.fusion-slots > [data-slot="{category}"]').click()
+                await game.locator(f'.candidate-panel [data-pick="{card_id}"]').click()
             await game.locator('button[data-action="synthesize"]').click()
             await game.get_by_role("heading", name="相近游戏参考").wait_for()
             assert await game.locator(".reference-illustration").count() == 1
+            await game.locator('#ideaIntro').fill('浏览器版论坛发布验证')
+            await game.locator('[data-action="publish"]').click()
+            await game.locator('.forum-feed').get_by_text('浏览器版论坛发布验证', exact=False).first.wait_for()
             await page.get_by_role("link", name="返回项目详情").click()
             assert page.url.endswith("/projects/foundry/")
             assert issues == [], issues

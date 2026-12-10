@@ -1,9 +1,53 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080e23"><title>游戏造物局 · Show Your Game</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="plan.css?v=plan14-1"><link rel="stylesheet" href="revision12.css"><link rel="stylesheet" href="theme12.css?v=restore-starry-1"><link rel="stylesheet" href="game-matches.css?v=1"><link rel="stylesheet" href="assistant.css?v=static-restore-1"><link rel="stylesheet" href="revision14.css?v=title-switch-2"></head><body>
-<main id="game" aria-label="星际灵感局"><div class="nebula"></div><canvas id="stars" width="1920" height="1080" aria-hidden="true"></canvas><div class="planet"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-<header><button class="profile" data-action="profile"><span class="avatar" data-icon="ship"></span><span><strong>星海旅人 <small>Lv.28</small></strong><em>STELLAR EXPLORER</em><span class="xp"><i></i></span></span></button><div class="resources"><button data-action="tasks"><span data-icon="dice"></span><span><small>骰子库存</small><b id="diceCount">18</b></span><i>+</i></button><button data-action="draw"><span data-icon="cards"></span><span><small>抽卡机会</small><b id="ticketCount">3</b></span><i>+</i></button></div><nav><button data-action="tasks" aria-label="每日任务" data-icon="tasks"></button><button data-action="mail" aria-label="星际来信" data-icon="mail"></button><button data-action="settings" aria-label="设置" data-icon="settings"></button></nav></header>
-<div class="map-line"></div><section id="board" aria-label="矩形闭环探索地图"></section><div id="pawn" aria-label="玩家当前位置"><span data-icon="ship"></span><i></i></div>
-<section class="center"><div class="dice-zone"><div class="eyebrow"><span></span> SEASON 01 / 星海巡游</div><h1>每一步，发现新灵感。</h1><p class="zone-sub">ROLL THE DICE. CREATE THE UNEXPECTED.</p><div class="dice-scene"><div class="dice-halo"></div><div class="cube" id="cube"></div><div class="platform"><i></i></div><span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span></div><button id="roll" class="primary roll-button" data-action="roll"><span data-icon="dice"></span><b>摇骰子</b><span class="roll-arrow">››</span></button><p class="dice-help" id="diceHelp">消耗 1 个骰子，开启下一段旅程</p></div>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#080e23"><title>游戏造物局 · Show Your Game</title><link rel="stylesheet" href="styles.css?v=20261125-orbit-dice"><link rel="stylesheet" href="plan.css?v=forum-ui-4"><link rel="stylesheet" href="revision12.css?v=card-pointer-1"><link rel="stylesheet" href="theme12.css?v=restore-starry-1"><link rel="stylesheet" href="game-matches.css?v=full-subset-poster-1"><link rel="stylesheet" href="assistant.css?v=20261127-copy-cleanup"><link rel="stylesheet" href="revision14.css?v=20261126-comment-actions"><link rel="stylesheet" href="draw-history.css?v=1"><link rel="stylesheet" href="my-works.css?v=1"><link rel="stylesheet" href="official-mail.css?v=20261126-support"><link rel="stylesheet" href="multi-fusion.css?v=20261126-compact-workbench"><link rel="stylesheet" href="new-card-skins.css?v=20261127-full-card-sweep"><link rel="stylesheet" href="polish.css?v=20261126-pinned-dialog-heading"><link rel="stylesheet" href="polish-lists.css?v=20261127-mail-spacing"><link rel="stylesheet" href="polish-daily.css?v=20261127-layout-fix"><link rel="stylesheet" href="polish-entry.css?v=20261127-copy-cleanup"><link rel="stylesheet" href="mobile.css?v=20261127-layout-fix"></head><body>
+<main id="game" aria-label="星际灵感局"><div class="nebula"></div><canvas id="stars" width="1800" height="1800" aria-hidden="true"></canvas><div class="planet"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+<header><button class="profile" data-action="profile"><span class="avatar" data-icon="ship"></span><span><strong>星海旅人 <small>Lv.28</small></strong><em>STELLAR EXPLORER</em><span class="xp"><i></i></span></span></button><div class="resources"><button data-action="tasks"><span data-icon="dice"></span><span><small>骰子库存</small><b id="diceCount">18</b></span><i>+</i></button><button data-action="draw"><span data-icon="cards"></span><span><small>抽卡机会</small><b id="ticketCount">3</b></span><i>+</i></button></div><nav><button data-action="achievements" aria-label="成就" data-icon="book"></button><button data-action="tasks" aria-label="每日任务" data-icon="tasks"></button><button data-action="mail" aria-label="邮箱" data-icon="mail"></button><button data-action="settings" aria-label="设置" data-icon="settings"></button></nav></header>
+<div class="board-frame"><div class="map-line"></div><section id="board" aria-label="矩形闭环探索地图"></section><div id="pawn" aria-label="玩家当前位置"><span data-icon="ship"></span><i></i></div></div>
+<section class="center"><div class="dice-zone"><h1>每一步，发现新灵感。</h1><p class="zone-sub">ROLL THE DICE. CREATE THE UNEXPECTED.</p><div class="dice-scene"><div class="dice-halo"></div><div class="dice-model"><div class="cube" id="cube"></div></div><div class="platform"><i></i></div><span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span></div><button id="roll" class="primary roll-button" data-action="roll"><span data-icon="dice"></span><b>摇骰子</b><span class="roll-arrow">››</span></button><p class="dice-help" id="diceHelp">消耗 1 个骰子，开启下一段旅程</p></div>
 <section class="collection panel"><div class="section-heading"><div><span class="eyebrow">YOUR INSPIRATION</span><h2>已获得的卡牌 <span id="collectionCount">12 / 200</span></h2></div><span class="tiny-star">✦</span></div><div id="preview" class="preview"></div><div class="collection-bottom"><button class="text-button" data-action="warehouse">查看全部卡牌 <span>↗</span></button><div class="pager"><button data-action="prev" aria-label="上一页">‹</button><span id="pageNumber">01 / 03</span><button data-action="next" aria-label="下一页">›</button></div></div></section>
-<aside class="portals"><button class="portal blue" data-action="dex"><span class="portal-orbit"></span><div class="portal-icon" data-icon="book"></div><div><small>COLLECTION</small><h2>灵感图鉴</h2><p>发现未曾遇见的世界</p></div><b>›</b></button><button class="portal violet" data-action="fusion"><span class="portal-orbit"></span><div class="portal-icon" data-icon="cards"></div><div><small>IDEA FUSION</small><h2>卡牌合成</h2><p>四种灵感，无限种可能</p></div><b>›</b></button></aside></section>
-<footer><span><i class="status-dot"></i> 航线已连接 <b>ORBIT 001</b></span><div class="legend" aria-label="棋盘格子类型图例"><span class="legend-hint">格子类型以图标为准</span></div><button data-action="guide">新手指引 <span>?</span></button></footer><div id="modal-root"></div><div id="toast" role="status" aria-live="polite"></div><div id="rotate"><span data-icon="ship"></span><h2>横过来，探索更大的星海</h2><p>请将设备旋转至横屏</p></div></main><script src="app.js?v=plan14-1"></script><script src="plan.js?v=plan14-1"></script><script src="cards12-data.js"></script><script src="revision12.js?v=unified-chests-1"></script><script src="game-references-data.js?v=1"></script><script src="game-matches.js?v=assistant-task-custom-1"></script><script src="assistant.js?v=plan14-1"></script><script src="assistant-static.js?v=plan14-1"></script><script src="revision14.js?v=title-switch-2"></script></body></html>
+<aside class="portals">
+  <button class="portal mobile-warehouse-button" type="button" data-action="warehouse"><span class="portal-icon" data-icon="cards"></span><span class="portal-label">卡牌仓库</span></button>
+<button class="portal blue" data-action="dex"><span class="portal-orbit"></span><div class="portal-icon" data-icon="book"></div><div><small>COLLECTION</small><h2>灵感图鉴</h2><p>发现未曾遇见的世界</p></div><b>›</b></button><button class="portal violet" data-action="fusion"><span class="portal-orbit"></span><div class="portal-icon" data-icon="cards"></div><div><small>IDEA FUSION</small><h2>卡牌合成</h2><p>四种灵感，无限种可能</p></div><b>›</b></button></aside></section>
+<footer><span><i class="status-dot"></i> 灵感已就绪</span><div class="legend" aria-label="棋盘格子类型图例"><span class="legend-hint">格子类型以图标为准</span></div><div class="footer-shortcuts"><button class="history-shortcut" data-action="draw-history" aria-label="查看最近三十天的抽卡历史"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3.5 2"/></svg>历史记录</button><button class="guide-shortcut" data-action="guide"><span>?</span>新手指引</button></div></footer><div id="modal-root"></div><div id="toast" role="status" aria-live="polite"></div></main>
+<section id="entry-rotate" aria-label="横屏提示"><div class="orient">
+<svg class="orientation-graphic" aria-hidden="true" focusable="false" width="260" height="208" viewBox="0 0 260 208">
+  <g fill="none">
+    <circle cx="130" cy="104" r="92" stroke="#ae9dcb" stroke-opacity=".46" stroke-dasharray="2 8"/>
+    <circle cx="130" cy="104" r="79" stroke="#ae9dcb" stroke-opacity=".24"/>
+    <path d="M18 104h20m184 0h20M130 1v16m0 174v16" stroke="#b49577"/>
+    <path d="M159 30a79 79 0 0 1 47 54m3-11-3 11-10-5" stroke="#edcd91" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="orientation-phone">
+    <rect x="103" y="56" width="54" height="96" rx="9" fill="#211b35" stroke="#f1d49c" stroke-width="3"/>
+    <rect x="109" y="62" width="42" height="84" rx="5" fill="#3a3159" stroke="#ae9dcb" stroke-opacity=".45"/>
+    <path d="M124 69h12m-12 69h12" stroke="#d3b9dc" stroke-width="2" stroke-linecap="round"/>
+    <path d="m130 88 3.7 12.2 12.3 3.8-12.3 3.8L130 120l-3.7-12.2L114 104l12.3-3.8Z" fill="#f6dead"/>
+  </g>
+  <path d="m67 47 3 6 6 3-6 3-3 6-3-6-6-3 6-3Z" fill="#e8c268"/>
+</svg>
+<h2>横过来，探索更大的星海</h2><p>请先解除手机的屏幕旋转锁定，再将设备横过来。</p>
+<p class="orientation-help">微信内仍无法横屏时，可点右上角「···」选择在浏览器打开。</p>
+</div></section>
+<script src="stellar-dice.js"></script><script>window.__AUTH_USER__ = { account: "portfolio-guest", nickname: "星海旅人" };</script>
+<script src="achievement-rules.js?v=20261126-admin"></script>
+<script src="app.js?v=20261127-library-search"></script>
+<script src="forum-examples.js?v=20261126-admin"></script>
+<script src="plan.js?v=20261126-admin"></script>
+<script src="cards12-data.js?v=20261126-admin"></script>
+<script src="revision12.js?v=20261125"></script>
+<script src="game-references-data.js?v=full-subset-poster-1"></script>
+<script src="game-matches.js?v=full-subset-poster-1"></script>
+<script src="assistant.js?v=20261127-settlement"></script>
+<script src="assistant-static.js?v=20261125"></script>
+<script src="browser-forum.js?v=20261126"></script>
+<script src="revision14.js?v=20261127-settlement"></script>
+<script src="draw-history.js?v=1"></script>
+<script src="my-works.js?v=20261125"></script>
+<script src="official-mail.js?v=20261126-support"></script>
+<script src="multi-fusion.js?v=20261126-compact-workbench"></script>
+<script src="new-card-skins.js?v=20261127-layout-fix"></script>
+<script src="achievements-v2.js?v=20261127-thread-speed"></script>
+<script src="polish.js?v=mobile-2"></script>
+<script src="polish-lists.js?v=20261127-layout-fix"></script>
+<script src="polish-daily.js?v=partial-daily-1"></script>
+<script src="polish-entry.js?v=20261127-copy-cleanup"></script></body></html>

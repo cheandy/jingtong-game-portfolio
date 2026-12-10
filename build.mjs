@@ -248,7 +248,7 @@ for (const p of projects) {
   if (hasDemo(p)) {
     const d = p.demo;
     const play = playPage(p);
-    const game = relative(play, d.file);
+    const game = relative(play, d.file) + (d.revision ? `?v=${encodeURIComponent(d.revision)}` : '');
     await page(play, 'play/', d.title ?? p.title, p.summary, `
       <div class="player-page">
         ${link(relative(play, 'play/'), '返回试玩中心', 'back-link')}

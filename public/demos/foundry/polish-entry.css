@@ -1,0 +1,249 @@
+/* ============================================================
+   polish-entry.css — 封面页 / 横屏提示 / 动画引导 动效层
+   缓动与时长令牌沿用 polish.css（--pol-ease / --pol-spring）。
+   ============================================================ */
+
+:root{
+  --pe-ease:cubic-bezier(.22,.61,.36,1);
+  --pe-spring:cubic-bezier(.34,1.35,.64,1);
+  --pe-slow:cubic-bezier(.4,0,.2,1);
+  --pe-gold:#e8c268;
+  --pe-gold-hi:#ffe1a0;
+  --pe-cream:#fff5e2;
+}
+
+@keyframes peFadeUp{ from{ opacity:0; transform:translateY(18px); } to{ opacity:1; transform:none; } }
+
+/* ============================================================
+   4. 手机横放提示：手机本体旋转 90° 过程动画
+   —— 物理正确：手机外形恒定（竖屏 9:19），整体旋转 -90°，
+      旋转后包围盒自然变为横向；缓入缓出，到位停留，循环播放。
+   ============================================================ */
+.pe-orient{
+  position:relative;
+  width:min(64vw,30vh,280px);
+  aspect-ratio:1/1;
+  margin-bottom:4.2vh;
+  display:flex; align-items:center; justify-content:center;
+}
+/* 背景轨道环 */
+.pe-orient .pe-orbit{
+  position:absolute; inset:6%;
+  border-radius:50%;
+  border:1px dashed #66516d;
+  opacity:.7;
+}
+.pe-orient .pe-orbit::after{
+  content:""; position:absolute; inset:9%;
+  border-radius:50%; border:1px solid #58466380;
+}
+/* 手机本体：固定竖屏比例。顺时针转到横屏。 */
+.pe-phone{
+  position:relative;
+  width:32%;
+  aspect-ratio:9/19;
+  border-radius:14px;
+  background:linear-gradient(150deg,#221d3d,#17162f 60%,#1b1836);
+  border:2.5px solid #ae9dcb;
+  box-shadow:0 0 0 1px #0d0b1f inset,0 12px 30px #05030f99,0 0 26px #7b62c933;
+  transform-origin:50% 50%;
+  animation:pePhoneRotate 4.6s linear infinite;
+  will-change:transform;
+}
+/* 先轻轻回摆，再用弹簧转到 +90°，停住，再缓缓回到竖屏。 */
+@keyframes pePhoneRotate{
+  0%,12%{ transform:rotate(0deg); animation-timing-function:var(--pe-ease); }
+  22%{ transform:rotate(-8deg); animation-timing-function:var(--pe-spring); }
+  52%,74%{ transform:rotate(90deg); animation-timing-function:cubic-bezier(.77,0,.175,1); }
+  100%{ transform:rotate(0deg); }
+}
+/* 屏幕内容 */
+.pe-phone .pe-screen{
+  position:absolute; inset:9% 11%;
+  border-radius:7px;
+  background:
+    radial-gradient(120% 90% at 30% 12%,#3b3568 0%,transparent 60%),
+    linear-gradient(160deg,#2a2550,#191636 70%);
+  overflow:hidden;
+  box-shadow:0 0 12px #8f7ad633 inset;
+}
+/* 屏幕里的星海装饰点 */
+.pe-phone .pe-screen::before,
+.pe-phone .pe-screen::after{
+  content:""; position:absolute; border-radius:50%;
+  background:#ffe6b0; box-shadow:0 0 8px #ffd08a;
+}
+.pe-phone .pe-screen::before{ width:5px; height:5px; left:22%; top:26%; opacity:.9; }
+.pe-phone .pe-screen::after{ width:3px; height:3px; right:24%; bottom:30%; opacity:.7; }
+/* 听筒指示条 */
+.pe-phone .pe-notch{
+  position:absolute; left:50%; top:4.5%; transform:translateX(-50%);
+  width:26%; height:3px; border-radius:99px; background:#ae9dcb99;
+}
+/* 旋转到位时的高光扫过（与 4s 周期同步） */
+.pe-phone .pe-glare{
+  position:absolute; inset:0; border-radius:12px; overflow:hidden; pointer-events:none;
+}
+.pe-phone .pe-glare::before{
+  content:""; position:absolute; top:-30%; left:0;
+  width:50%; height:160%;
+  background:linear-gradient(90deg,transparent,#ffffff30,transparent);
+  animation:peGlare 4.6s linear infinite;
+}
+@keyframes peGlare{
+  0%,48%{ transform:translateX(-160%) rotate(18deg); opacity:0; }
+  58%{ opacity:1; }
+  74%,100%{ transform:translateX(280%) rotate(18deg); opacity:0; }
+}
+/* 文字提示同步呼吸 */
+.pe-orient-hint{
+  animation:peHintPulse 4.6s var(--pe-ease) infinite;
+}
+@keyframes peHintPulse{ 0%,100%{ opacity:.75; } 50%,78%{ opacity:1; } }
+
+/* ============================================================
+   5. 动画引导：聚光高亮 + 指向箭头 + 文字卡片
+   ============================================================ */
+.pe-guide-overlay{
+  position:fixed; inset:0; z-index:9000;
+  pointer-events:auto; /* 引导期间拦截点击，避免误触底层游戏；点击空白推进 */
+}
+/* 四块遮罩围出高亮区（用 box-shadow 实现聚光，性能优于 mask 动画） */
+.pe-guide-spot{
+  position:absolute;
+  border-radius:14px;
+  box-shadow:0 0 0 9999px #05070fd9, 0 0 0 3px #ffe1a0e6, 0 0 34px 6px #e8c26866;
+  transition:all .5s var(--pe-spring);
+  pointer-events:none;
+  z-index:9001;
+}
+.pe-guide-spot::after{
+  content:""; position:absolute; inset:-3px; border-radius:16px;
+  border:2px solid #ffe1a0; opacity:.55;
+  animation:peSpotPulse 1.6s var(--pe-ease) infinite;
+}
+@keyframes peSpotPulse{
+  0%,100%{ transform:scale(1); opacity:.5; }
+  50%{ transform:scale(1.045); opacity:.95; }
+}
+/* 指向箭头 */
+.pe-guide-arrow{
+  position:absolute; z-index:9002;
+  width:46px; height:46px; color:var(--pe-gold-hi);
+  transition:left .5s var(--pe-spring), top .5s var(--pe-spring), rotate .5s var(--pe-spring);
+  filter:drop-shadow(0 0 8px #e8c26899);
+  pointer-events:none;
+}
+.pe-guide-arrow .pe-arrow-bob{
+  display:block; width:100%; height:100%;
+  animation:peArrowBob 1.1s var(--pe-ease) infinite;
+}
+@keyframes peArrowBob{
+  0%,100%{ transform:translateY(0); }
+  50%{ transform:translateY(7px); }
+}
+.pe-guide-arrow svg{ width:100%; height:100%; }
+
+/* 文字提示卡片 */
+.pe-guide-card{
+  position:absolute; z-index:9003;
+  width:min(380px,80vw);
+  padding:24px 26px 20px;
+  border-radius:18px;
+  border:1px solid #88775899;
+  background:linear-gradient(150deg,#1c1a36f2,#12102af5);
+  box-shadow:0 20px 50px #02030acc,0 0 0 1px #ffffff0d inset;
+  color:var(--pe-cream);
+  pointer-events:auto;
+  transition:all .5s var(--pe-spring);
+  animation:peCardIn .45s var(--pe-spring) both;
+}
+@keyframes peCardIn{ from{ opacity:0; transform:translateY(14px) scale(.96); } to{ opacity:1; transform:none; } }
+.pe-guide-card .pe-g-eyebrow{
+  display:block; font-size:12px; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--pe-gold); font-weight:700; margin-bottom:9px;
+}
+.pe-guide-card h3{ margin:0 0 9px; font-size:24px; font-weight:800; color:#fff5e2; line-height:1.3; }
+.pe-guide-card p{ margin:0 0 18px; font-size:16px; line-height:1.7; color:#c9c3dd; }
+.pe-guide-card .pe-g-dots{ display:flex; gap:8px; margin-bottom:16px; }
+.pe-guide-card .pe-g-dots i{
+  width:8px; height:8px; border-radius:99px; background:#4a4670;
+  transition:all .35s var(--pe-ease);
+}
+.pe-guide-card .pe-g-dots i.on{ width:24px; background:var(--pe-gold); box-shadow:0 0 10px #e8c26899; }
+.pe-guide-card .pe-g-actions{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.pe-guide-card .pe-g-count{ font-size:14px; color:#8b86a8; font-variant-numeric:tabular-nums; }
+.pe-guide-card .pe-g-btns{ display:flex; gap:10px; }
+.pe-guide-card button{
+  font:inherit; cursor:pointer; border-radius:10px; padding:9px 18px;
+  font-size:15px; font-weight:600; border:1px solid transparent;
+  transition:all .22s var(--pe-ease);
+}
+.pe-guide-card .pe-g-skip{
+  background:transparent; border-color:#5a5480; color:#c9c3dd;
+}
+.pe-guide-card .pe-g-skip:hover{ border-color:#8b86a8; color:#fff5e2; background:#ffffff0f; }
+.pe-guide-card .pe-g-next{
+  background:linear-gradient(140deg,var(--pe-gold-hi),var(--pe-gold));
+  color:#201732; font-weight:800; box-shadow:0 4px 16px #e8c26859;
+}
+.pe-guide-card .pe-g-next:hover{ transform:translateY(-1px); box-shadow:0 6px 22px #e8c26880; }
+.pe-guide-card .pe-g-next:active{ transform:translateY(0) scale(.98); }
+.pe-guide-card button:focus-visible{ outline:2px solid #9be8ff; outline-offset:3px; }
+/* 进度条：引导自动推进的可视计时 */
+.pe-guide-card .pe-g-progress{
+  position:absolute; left:0; right:0; bottom:0; height:3px;
+  border-radius:0 0 18px 18px; overflow:hidden; background:#ffffff14;
+}
+.pe-guide-card .pe-g-progress i{
+  display:block; height:100%; width:0;
+  background:linear-gradient(90deg,var(--pe-gold),var(--pe-gold-hi));
+}
+.pe-guide-card .pe-g-progress i.run{ animation:peGuideTimer linear forwards; }
+@keyframes peGuideTimer{ from{ width:0; } to{ width:100%; } }
+
+/* 引导整体淡出 */
+.pe-guide-overlay.pe-out{ animation:peGuideOut .3s var(--pe-ease) forwards; }
+@keyframes peGuideOut{ to{ opacity:0; } }
+
+/* ---------- 5b. 引导结束：缩小收纳进「造物小助手」格 ---------- */
+.pe-stash{
+  position:fixed; z-index:9200;
+  width:72px; height:72px;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+  filter:drop-shadow(0 0 16px #e8c268cc);
+}
+/* 收纳落点：小助手格短暂点亮 */
+.pe-tile-glow{
+  animation:peTileGlow 1.3s var(--pe-ease) 2;
+}
+@keyframes peTileGlow{
+  0%,100%{ box-shadow:inset 0 0 18px #b6eaff40,0 0 18px #c787dc44; }
+  50%{ box-shadow:inset 0 0 26px #ffe9b888,0 0 34px #e8c268aa; }
+}
+
+/* ============================================================
+   6. 响应式适配
+   ============================================================ */
+@media (max-width:560px){
+  .pe-guide-card{ width:min(340px,86vw); padding:20px 20px 16px; }
+  .pe-guide-card h3{ font-size:21px; }
+  .pe-guide-card p{ font-size:15px; }
+}
+
+/* ============================================================
+   7. 减少动态：全部让位（系统偏好 + 游戏内“精简动效”）
+   ============================================================ */
+@media (prefers-reduced-motion:reduce){
+  .pe-phone,.pe-phone .pe-glare::before,.pe-orient-hint,
+  .pe-guide-spot::after,.pe-guide-arrow .pe-arrow-bob,.pe-guide-card,
+  .pe-stash,.pe-tile-glow{ animation:none!important; }
+  .pe-phone{ transform:rotate(90deg); }
+}
+.reduce-motion .pe-phone,
+.reduce-motion .pe-phone .pe-glare::before,.reduce-motion .pe-orient-hint{ animation:none!important; }
+.reduce-motion .pe-guide-spot::after,.reduce-motion .pe-guide-arrow .pe-arrow-bob,.reduce-motion .pe-guide-card,
+.reduce-motion .pe-stash,.reduce-motion .pe-tile-glow{ opacity:1; filter:none; }
+.reduce-motion .pe-phone{ transform:rotate(90deg); }
+.reduce-motion .pe-guide-card .pe-g-progress i.run{ animation:none; width:100%; }

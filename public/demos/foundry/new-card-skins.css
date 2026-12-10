@@ -1,0 +1,624 @@
+/* 新版整卡图仅替换卡面；保留游戏卡片的尺寸、点击和持有数量角标。 */
+.card.new-card-skin{padding:0!important;background:#0a1119!important;position:relative;overflow:visible!important;box-shadow:0 5px 14px #0007;border:0!important;min-height:0!important;aspect-ratio:380/560;}
+.card.new-card-skin::before,.card.new-card-skin::after{display:none!important}
+.card.new-card-skin picture{position:absolute;inset:0;display:block;overflow:hidden;border-radius:inherit;}
+.card.new-card-skin .new-card-placeholder{position:absolute;inset:0;display:grid;place-content:center;gap:5px;padding:8px;border:1px solid color-mix(in srgb,var(--accent) 45%,#172440);border-radius:inherit;background:linear-gradient(150deg,#263553,#10182e);color:#eaf0ff;text-align:center;overflow-wrap:anywhere;}
+.card.new-card-skin .new-card-placeholder small{color:var(--accent);}
+.card.new-card-skin.has-card-face .new-card-placeholder{opacity:0;}
+.card.new-card-skin .new-card-placeholder{transition:opacity 180ms ease-out;pointer-events:none;}
+.card.new-card-skin .new-card-face{display:block;width:100%;height:100%;object-fit:fill;border-radius:inherit;pointer-events:none;}
+.card.new-card-skin .card-face-low { position: absolute; inset: 0; }
+.card.new-card-skin .card-face-detail { opacity:0; transition:opacity 200ms ease-out; }
+.card.new-card-skin.has-detail-face .card-face-detail { opacity:1; }
+.card.new-card-skin .stack-count{position:absolute;z-index:3;top:4px;left:4px;right:auto;bottom:auto;display:inline-flex;align-items:center;justify-content:center;min-width:25px;height:21px;padding:1px 5px;border-radius:6px;background:#111a2be8;border:1px solid #d2bd82a8;color:#f9e6b9;font-weight:700;font-size:12px;line-height:1;box-shadow:0 1px 5px #0008;}
+.preview .card.new-card-skin{height:auto!important;aspect-ratio:380/560;}
+.candidates .card.new-card-skin,.fusion-slot .card.new-card-skin,.mini-cards .card.new-card-skin{height:auto!important;}
+.map-task-reward-card {
+  width: min(250px, 100%);
+  margin-inline: auto;
+}
+.map-task-reward-card > .card {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.card-detail-frame { width: 100%; touch-action: pinch-zoom; }
+.card-detail-info { display: contents; }
+#game .card-detail-frame > .card {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  transform: none;
+  transition: transform var(--card-tilt-duration, 180ms) var(--pol-ease, ease-out), filter .22s var(--pol-ease, ease-out);
+}
+.card-detail-frame > .card.new-card-skin { height: auto !important; }
+.card-detail-frame > .is-pointer-tilted { --card-tilt-duration: 90ms; }
+.card-detail-frame > .is-card-tilting {
+  animation: card-detail-reveal 560ms var(--pol-ease, ease-out) both;
+}
+@keyframes card-detail-reveal {
+  0% { transform: perspective(780px) rotateX(13deg) rotateY(-34deg) scale(.9); opacity: .68; }
+  72% { transform: perspective(780px) rotateX(-3deg) rotateY(11deg) scale(1.015); opacity: 1; }
+  100% { transform: perspective(780px) rotateX(0deg) rotateY(0deg) scale(1); opacity: 1; }
+}
+.card-detail-reveal .is-card-tilting picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 33%, #eadff940 49%, transparent 63%);
+  pointer-events: none;
+  animation: card-detail-glare 560ms var(--pol-ease, ease-out) both;
+}
+@keyframes card-detail-glare {
+  0% { transform: translateX(-70%); opacity: 0; }
+  32% { opacity: 1; }
+  100% { transform: translateX(74%); opacity: 0; }
+}
+.reduce-motion #game .card-detail-frame > .card,
+#game.reduce-motion .card-detail-frame > .card { animation: none; transition: none; transform: none !important; }
+.reduce-motion .card-detail-reveal .is-card-tilting picture::after { content: none; }
+@media (prefers-reduced-motion: reduce) {
+  #game .card-detail-frame > .card { animation: none; transition: none; transform: none !important; }
+  .card-detail-reveal .is-card-tilting picture::after { content: none; }
+}
+@media (orientation: landscape) and (max-width: 1100px) and (max-height: 640px) and (pointer: coarse) and (any-hover: none) {
+  .map-task-reward-card { width: min(128px, 30svh, 100%); }
+  #game .dialog:has(.card-detail-reveal) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    column-gap: clamp(12px, 3vw, 28px);
+  }
+  #game .dialog:has(.card-detail-reveal) > .dialog-head { grid-column: 2; }
+  #game .dialog > .card-detail-reveal { display: contents; }
+  #game .dialog .card-detail-frame {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: start;
+    justify-self: center;
+    width: clamp(105px, calc((100dvh - 86px - env(safe-area-inset-bottom, 0px)) * 380 / 560), 196px);
+    max-width: 34vw;
+  }
+  #game .card-detail-reveal > .detail-copy { grid-column: 2; min-width: 0; }
+}
+
+@media (orientation: landscape) and (max-width: 1100px) and (max-height: 640px) and (pointer: coarse) and (any-hover: none) {
+  #game .dialog:has(.card-detail-reveal) {
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 6px clamp(10px, 2.2vw, 22px);
+    height: min(100%, 400px);
+    padding: clamp(8px, 2.6dvh, 14px);
+    overflow: hidden;
+  }
+  #game .dialog:has(.card-detail-reveal) > .dialog-head {
+    align-items: center;
+    margin: 0;
+  }
+  #game .dialog:has(.card-detail-reveal) .dialog-head > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+  }
+  #game .dialog:has(.card-detail-reveal) .dialog-head .eyebrow { display: none; }
+  #game .dialog:has(.card-detail-reveal) .dialog-head h2 { margin: 0; font-size: clamp(16px, 6dvh, 22px); }
+  #game .dialog:has(.card-detail-reveal) .dialog-head p { margin: 0; font-size: 11px; }
+  #game .dialog .card-detail-frame {
+    align-self: center;
+    width: min(196px, 34vw, calc((100dvh - max(8px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom)) - 42px) * 380 / 560));
+  }
+  #game .card-detail-reveal > .detail-copy {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(4px, 1.8dvh, 7px);
+    min-height: 0;
+  }
+  #game .card-detail-reveal .detail-copy > :is(.cost-copy, .received-tag, .community-note) {
+    flex: none;
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  #game .card-detail-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    align-content: start;
+    gap: clamp(4px, 1.7dvh, 7px) 6px;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  #game .card-detail-reveal .detail-copy .card-detail-info h3 { order: -1; margin: 0; font-size: clamp(16px, 7dvh, 25px); line-height: 1.15; }
+  #game .card-detail-info .subtitle { flex-basis: 100%; margin: 0; font-size: clamp(11px, 5dvh, 14px); line-height: 1.55; }
+  #game .card-detail-info .tags { flex-basis: 100%; margin: 0; gap: 4px; }
+  #game .card-detail-info :is(.badge, .tags span) { margin: 0; padding: 2px 7px; font-size: 11px; line-height: 1.25; }
+  #game .card-detail-reveal .actions { order: 1; flex: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(64px, 100%), 1fr)); gap: 4px; margin: auto 0 0; }
+  #game .card-detail-reveal .actions :is(.primary, .secondary) {
+    min-height: clamp(30px, 12dvh, 44px);
+    padding: 3px 5px;
+    border-radius: 8px;
+    font-size: clamp(11px, 4.4dvh, 14px);
+  }
+}
+
+.card.new-card-skin.custom-content-card .custom-card-description {
+  position: absolute;
+  z-index: 2;
+  right: 6%;
+  bottom: 5%;
+  left: 6%;
+  padding: 3px 5px;
+  border-radius: 4px;
+  background: #111b32f5;
+  color: #f2eaf7;
+}
+.card.new-card-skin:not(.custom-content-card) > .card-meta { display: none; }
+
+/* Ambient motion is nested inside the original card. Hover, drag and reveal
+   still transform the outer button, while quantities and controls stay put. */
+.handoff-card {
+  --card-glow-a: #71849c;
+  --card-glow-b: #384454;
+  --card-glow-strength: .2;
+}
+.handoff-high {
+  --card-glow-a: #41bfff;
+  --card-glow-b: #bb71ff;
+  --card-glow-strength: .6;
+}
+.handoff-rare {
+  --card-glow-a: #ff58bb;
+  --card-glow-b: #46ffe0;
+  --card-glow-strength: 1;
+}
+.card-artwork-stage {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  container-type: size;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+.has-card-face > .card-artwork-stage { opacity: 1; }
+.card-artwork-aura {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 25% 30%, color-mix(in srgb, var(--card-glow-a) 35%, transparent), transparent 65%), #101421;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--card-glow-a) 26%, transparent);
+}
+.card-artwork-aura::before {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  background: conic-gradient(transparent, var(--card-glow-a), transparent, var(--card-glow-b), transparent);
+  opacity: var(--card-glow-strength);
+  filter: blur(20px);
+}
+.handoff-high .card-artwork-aura::before { animation: card-fx-orbit 13s linear infinite; }
+.handoff-rare .card-artwork-aura::before {
+  background: conic-gradient(#f34c9c, #9265ff, #42e6ef, #e8dc72, #f34c9c);
+  animation: card-fx-orbit 9s linear infinite;
+}
+.card-artwork-motion {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(calc(100cqw - 4px), calc((100cqh - 4px) * 928 / 1312));
+  aspect-ratio: 928 / 1312;
+  translate: -50% -50%;
+  border-radius: inherit;
+  animation: card-fx-float 6s ease-in-out var(--card-float-delay) infinite;
+}
+@keyframes card-fx-float {
+  50% { transform: translateY(max(-7px, -3cqh)); }
+}
+@keyframes card-fx-orbit {
+  to { transform: rotate(1turn); }
+}
+
+.card-fx-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.handoff-card:is(.handoff-high, .handoff-rare) .card-fx-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 25%, #ffffff30 45%, transparent 60%);
+  mask-image: linear-gradient(#000 55%, #0009 100%);
+  mix-blend-mode: screen;
+  animation: card-fx-sweep 8s infinite;
+}
+.handoff-card.handoff-rare .card-fx-art::after {
+  background: linear-gradient(115deg, transparent, #ff71b82a, #6df6ff45, #ffe68d35, transparent);
+  animation-duration: 5s;
+}
+@keyframes card-fx-sweep {
+  0%, 40% { transform: translateX(-150%); }
+  75%, 100% { transform: translateX(150%); }
+}
+.card-fx-rank i {
+  left: var(--x);
+  bottom: 0;
+  width: clamp(1px, 1cqw, 3px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--card-glow-a);
+  box-shadow: 0 0 7px var(--card-glow-a);
+  opacity: 0;
+  animation: card-fx-rise var(--t) linear var(--d) infinite;
+}
+@keyframes card-fx-rise {
+  15% { opacity: .8; }
+  90% { opacity: 0; }
+  to { transform: translate(15px, -100cqh); }
+}
+
+/* ---------- theme layer: lives only over the illustration (top 60%) so text stays still ---------- */
+.card-fx {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height:60%;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+  container-type: size;
+  -webkit-mask-image: linear-gradient(#000 78%,transparent);
+  mask-image: linear-gradient(#000 78%,transparent);
+}
+.card-fx i {
+  position: absolute;
+  display: block;
+}
+/* 华丽 · 金尘上升 */
+.card-fx-O i {
+  left: var(--x);
+  bottom: -6px;
+  width: 4px;
+  height: 4px;
+  border-radius:50%;
+  background: #ffe6a8;
+  box-shadow: 0 0 7px 2px #ffc8579a;
+  opacity: 0;
+  animation: card-fx-gold var(--t) linear infinite;
+  animation-delay: var(--d);
+}
+@keyframes card-fx-gold {
+  0% {
+    transform: translate(0,0) scale(.5);
+    opacity: 0;
+  }
+  15% {
+    opacity: .95;
+  }
+  55% {
+    transform: translate(10px,-60cqh) scale(1);
+  }
+  100% {
+    transform: translate(-8px,-105cqh) scale(.4);
+    opacity: 0;
+  }
+}
+/* 精致 · 薄雾流光 */
+.card-fx-R:before {
+  content: "";
+  position: absolute;
+  inset:-10% -70%;
+  background: radial-gradient(ellipse 22% 26% at 30% 62%,#ffffff26,transparent 70%),radial-gradient(ellipse 18% 20% at 66% 38%,#fff5e01c,transparent 70%);
+  mix-blend-mode: screen;
+  animation: card-fx-mist 22s ease-in-out infinite alternate;
+}
+@keyframes card-fx-mist {
+  to {
+    transform: translateX(28%);
+  }
+}
+.card-fx-R i {
+  left: var(--x);
+  top: var(--y);
+  width: 2px;
+  height: 2px;
+  border-radius:50%;
+  background: #fff;
+  opacity: 0;
+  animation: card-fx-dust var(--t) ease-in-out infinite;
+  animation-delay: var(--d);
+}
+@keyframes card-fx-dust {
+  0%,100% {
+    opacity: 0;
+    transform: translate(0,0);
+  }
+  50% {
+    opacity: .7;
+    transform: translate(14px,-10px);
+  }
+}
+/* 科幻 · 扫描线 */
+.card-fx-X:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height:16%;
+  top:-18%;
+  background: linear-gradient(transparent,#5ff2ff1c 60%,#b4fbff99 97%,transparent);
+  animation: card-fx-scan 4.6s cubic-bezier(.45,0,.55,1) infinite;
+}
+@keyframes card-fx-scan {
+  to {
+    transform: translateY(120cqh);
+  }
+}
+.card-fx-X:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg,transparent 0 3px,#7ff6ff14 3px 4px);
+  animation: card-fx-flick 7s steps(1) infinite;
+}
+@keyframes card-fx-flick {
+  0%,88%,100% {
+    opacity: .5;
+  }
+  89% {
+    opacity: 1;
+  }
+  91% {
+    opacity: .15;
+  }
+  93% {
+    opacity: .8;
+  }
+}
+/* 多彩 · 星光闪烁 */
+.card-fx-C i {
+  left: var(--x);
+  top: var(--y);
+  width: clamp(5px, 6cqw, 14px);
+  aspect-ratio: 1;
+  background: hsl(var(--h) 100% 78%);
+  clip-path: polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
+  filter: drop-shadow(0 0 4px hsl(var(--h) 100% 70%));
+  transform: scale(0);
+  animation: card-fx-twinkle var(--t) ease-in-out infinite;
+  animation-delay: var(--d);
+}
+@keyframes card-fx-twinkle {
+  0%,100% {
+    transform: scale(0) rotate(0);
+  }
+  45% {
+    transform: scale(1.1) rotate(45deg);
+  }
+  55% {
+    transform: scale(.9) rotate(60deg);
+  }
+  70% {
+    transform: scale(0) rotate(90deg);
+  }
+}
+/* 暗黑 · 余烬 + 电压闪 */
+.card-fx-G i {
+  left: var(--x);
+  bottom: -4px;
+  width: 3px;
+  height: 3px;
+  border-radius:50%;
+  background: #ffb04a;
+  box-shadow: 0 0 6px 2px #ff5a1fa0;
+  opacity: 0;
+  animation: card-fx-ember var(--t) linear infinite;
+  animation-delay: var(--d);
+}
+@keyframes card-fx-ember {
+  0% {
+    opacity: 0;
+    transform: translate(0,0);
+  }
+  10% {
+    opacity: 1;
+  }
+  40% {
+    transform: translate(-9px,-38cqh);
+  }
+  70% {
+    opacity: .8;
+    transform: translate(8px,-70cqh);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-4px,-100cqh);
+  }
+}
+.card-fx-G:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  animation: card-fx-outage 9s steps(1) infinite;
+  animation-delay: var(--fd);
+}
+@keyframes card-fx-outage {
+  0%,90%,100% {
+    opacity: 0;
+  }
+  91% {
+    opacity: .35;
+  }
+  92% {
+    opacity: 0;
+  }
+  94% {
+    opacity: .25;
+  }
+  95% {
+    opacity: 0;
+  }
+}
+
+/* ---------- 单卡专属 ---------- */
+/* T31 开放世界：山风掠过 */
+.card-fx.card-fx-wind {
+  left:8%;
+  right:8%;
+  top:6%;
+  height:52%;
+  -webkit-mask-image: linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+  mask-image: linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+}
+.card-fx-wind i {
+  left:-45%;
+  top: var(--y);
+  width:38%;
+  height: 1.6px;
+  border-radius: 2px;
+  background: linear-gradient(90deg,transparent,#ffffffb0,transparent);
+  opacity: .0;
+  animation: card-fx-wind var(--t) linear infinite;
+  animation-delay: var(--d);
+}
+@keyframes card-fx-wind {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: .85;
+  }
+  85% {
+    opacity: .6;
+  }
+  100% {
+    transform: translateX(420%);
+    opacity: 0;
+  }
+}
+
+/* T31: the wandering highlight follows the pointer inside the printed lens. */
+@property --card-lens-x { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@property --card-lens-y { syntax: '<percentage>'; inherits: true; initial-value: 46%; }
+.card-fx-lens {
+  position: absolute;
+  left: 17%;
+  top: 14%;
+  width: 66%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at var(--card-lens-x) var(--card-lens-y), #fff1d026 0 12%, transparent 17%, #ffe2a040 18.5%, transparent 20%, #0007 56%);
+  animation: card-fx-wander 11s ease-in-out infinite;
+}
+.card-fx-lens i {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--card-lens-x) var(--card-lens-y), #ffe9b0 0 1.5%, #ffcf6a90 2%, transparent 7%);
+  opacity: 0;
+  animation: card-fx-clue 11s ease-in-out infinite;
+}
+.card-fx-lens.card-fx-tracking,
+.card-fx-lens.card-fx-tracking i { animation: none; }
+@keyframes card-fx-wander {
+  0%, 100% { --card-lens-x: 50%; --card-lens-y: 46%; }
+  25% { --card-lens-x: 32%; --card-lens-y: 38%; }
+  50% { --card-lens-x: 62%; --card-lens-y: 58%; }
+  75% { --card-lens-x: 44%; --card-lens-y: 66%; }
+}
+@keyframes card-fx-clue {
+  0%, 40%, 60%, 100% { opacity: 0; }
+  50% { opacity: .9; }
+}
+
+/* C01: follow the rim of the printed disk. */
+.card-fx-ring {
+  position: absolute;
+  left: 52%;
+  top: 31%;
+  width: 66%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: conic-gradient(transparent 0 62%, #ff6fb5 72%, #ffd36b 80%, #6ff7ff 88%, #b08cff 96%, transparent);
+  --ring-width: clamp(1px, 1.2cqw, 4px);
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring-width)), #000 calc(100% - var(--ring-width) + 1px));
+  animation: card-fx-orbit 3.6s linear infinite;
+}
+.card-fx-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  transform: rotate(180deg);
+  opacity: .45;
+}
+
+
+/* T01: the light revolves inside each flattened ring around the tower. */
+.card-fx-rune {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--diameter);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  scale: 1 var(--ellipse);
+}
+.card-fx-rune i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(transparent 0 58%, #7fe3ff66 80%, #e8fbff 99%, transparent);
+  --rune-width: clamp(1px, 1.3cqw, 4px);
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--rune-width)), #000 calc(101% - var(--rune-width)));
+  animation: card-fx-orbit var(--duration) linear infinite var(--direction);
+}
+.card-fx-rune-tip {
+  position: absolute;
+  left: 49.5%;
+  top: 26%;
+  width: 9%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(#ffffffd0, #8fe8ff70 35%, transparent 70%);
+  mix-blend-mode: screen;
+  animation: card-fx-rune-pulse 3.2s ease-in-out infinite;
+}
+@keyframes card-fx-rune-pulse {
+  0%, 100% { transform: scale(.8); opacity: .35; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+
+.handoff-card:not(.card-fx-visible) .card-artwork-stage *,
+.handoff-card:not(.card-fx-visible) .card-artwork-stage *::before,
+.handoff-card:not(.card-fx-visible) .card-artwork-stage *::after {
+  animation-play-state: paused;
+}
+.reduce-motion .card-artwork-stage *,
+.reduce-motion .card-artwork-stage *::before,
+.reduce-motion .card-artwork-stage *::after { animation: none !important; }
+.reduce-motion .card-fx-art { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .card-artwork-stage *,
+  .card-artwork-stage *::before,
+  .card-artwork-stage *::after { animation: none !important; }
+  .card-fx-art { display: none; }
+}
+
+/* Keep the image on the same transform path as the card lifts. */
+@media (hover: hover) and (pointer: fine) {
+  .cards-grid .new-card-skin.card-fx-visible { transform: translate3d(0, 0, 0); }
+  .cards-grid .new-card-skin.card-fx-visible:hover { transform: translate3d(0, -6px, 0); }
+}
+
+#game .dialog.settlement-dialog { animation: polBackdropIn .16s ease-out both; }
+#game .dialog.settlement-dialog > * { animation: none; }

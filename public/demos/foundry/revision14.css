@@ -1,4 +1,279 @@
-.daily-sign14{display:flex;align-items:center;justify-content:space-between;border:1px solid #8f80bd66;background:linear-gradient(120deg,#2b3452,#302643);border-radius:16px;padding:20px 26px;margin-bottom:18px}.daily-sign14 strong{font-size:25px;color:#f2ddaf}.daily-sign14 p{font-size:18px;color:#b8c8e3;margin-bottom:0}.task-rewards14{font-size:18px;color:#f1d39d}.task-row small{display:block;font-size:15px;color:#9db3d1;margin-top:8px;line-height:1.5}.section-title14{font-size:25px;margin:28px 0 16px;color:#eddbbc}.task-row{gap:18px}.task-row>strong{flex:1}.question14{font-size:27px;line-height:1.7;color:#e9def3}.event-prize14{font-size:34px;color:#f4d496;margin:20px 0 28px}.event-lottery14{min-height:300px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;background:radial-gradient(ellipse,#8977c333,transparent 65%)}.event-lottery14>span{font-size:100px;color:#ffe1ae;animation:lottery14 .65s ease-in-out infinite}.event-lottery14 strong{font-size:28px}.event-lottery14 small{font-size:18px;color:#b0c0df}@keyframes lottery14{50%{transform:scale(1.3) rotate(45deg);filter:brightness(1.6)}}.profile-level14{display:flex;gap:32px;align-items:center;padding:20px;border:1px solid #9587bc66;border-radius:16px;background:#25314a}.profile-level14>strong{font-size:56px;color:#f1d298}.profile-level14>div{flex:1;font-size:20px}.profile-level14 .progress{margin:15px 0}.profile-level14 small{font-size:16px;color:#b4c3df}.title-options14{display:flex;gap:12px;flex-wrap:wrap}.title-options14 .selected{border-color:#efce8f;color:#ffe4b4}.rules-copy14{font-size:21px;line-height:1.85;color:#bdcbe3}.prob-table14{width:100%;border-collapse:collapse;margin:20px 0;font-size:20px}.prob-table14 th,.prob-table14 td{padding:13px 18px;border:1px solid #687ba64d;text-align:left}.prob-table14 th{background:#2d3854;color:#e9dbbe}.prob-table14 td{background:#14223a}.comments-list14{max-height:300px;overflow:auto}.comments-list14 .comment{position:relative;padding-right:75px}.comments-list14 .comment>.text-button{position:absolute;right:0;top:12px;font-size:16px}.author-thoughts14{color:#b6a4d9;font-size:17px;margin-bottom:16px}.author-thoughts14 summary{cursor:pointer}.author-thoughts14 p{font-size:18px}.challenge-success14{background:#23483e;border:1px solid #7ac6a366;color:#cfefda;padding:14px 20px;border-radius:12px;font-size:18px;line-height:1.6}.gold-legend14 svg{color:#edc577;filter:sepia(1) saturate(1.4)}.legend{gap:16px!important}.legend-item{font-size:15px!important}.legend .share-status{font-size:14px}.profile strong{white-space:nowrap}.profile em{letter-spacing:2px}.profile .xp i{min-width:0}.cube{transition-duration:.18s}#diceHelp{font-size:17px;min-height:56px}.tile.reward{background:linear-gradient(145deg,#8f7042,#3d3040);border-color:#e9c584}.reduce-motion .event-lottery14>span{animation:none}
+.daily-sign14{display:flex;align-items:center;justify-content:space-between;border:1px solid #8f80bd66;background:linear-gradient(120deg,#2b3452,#302643);border-radius:16px;padding:20px 26px;margin-bottom:18px}.daily-sign14 strong{font-size:25px;color:#f2ddaf}.daily-sign14 p{font-size:18px;color:#b8c8e3;margin-bottom:0}.task-rewards14{font-size:18px;color:#f1d39d}.task-row small{display:block;font-size:15px;color:#9db3d1;margin-top:8px;line-height:1.5}.section-title14{font-size:25px;margin:28px 0 16px;color:#eddbbc}.task-row{gap:18px}.task-row>strong{flex:1}.question14{font-size:27px;line-height:1.7;color:#e9def3}.event-prize14{font-size:34px;color:#f4d496;margin:20px 0 28px}.event-lottery14{min-height:300px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;background:radial-gradient(ellipse,#8977c333,transparent 65%)}.event-lottery14>span{font-size:100px;color:#ffe1ae;animation:lottery14 .65s ease-in-out infinite}.event-lottery14 strong{font-size:28px}.event-lottery14 small{font-size:18px;color:#b0c0df}@keyframes lottery14{50%{transform:scale(1.3) rotate(45deg);filter:brightness(1.6)}}.profile-level14{display:flex;gap:32px;align-items:center;padding:20px;border:1px solid #9587bc66;border-radius:16px;background:#25314a}.profile-level14>strong{font-size:56px;color:#f1d298}.profile-level14>div{flex:1;font-size:20px}.profile-level14 .progress{margin:15px 0}.profile-level14 small{font-size:16px;color:#b4c3df}.title-options14{display:flex;gap:12px;flex-wrap:wrap}.title-options14 .selected{border-color:#efce8f;color:#ffe4b4}.rules-copy14{font-size:21px;line-height:1.85;color:#bdcbe3}.prob-table14{width:100%;border-collapse:collapse;margin:20px 0;font-size:20px}.prob-table14 th,.prob-table14 td{padding:13px 18px;border:1px solid #687ba64d;text-align:left}.prob-table14 th{background:#2d3854;color:#e9dbbe}.prob-table14 td{background:#14223a}.comments-list14{max-height:300px;overflow:auto}.author-thoughts14{color:#b6a4d9;font-size:17px;margin-bottom:16px}.author-thoughts14 summary{cursor:pointer}.author-thoughts14 p{font-size:18px}.challenge-success14{background:#23483e;border:1px solid #7ac6a366;color:#cfefda;padding:14px 20px;border-radius:12px;font-size:18px;line-height:1.6}.gold-legend14 svg{color:#edc577;filter:sepia(1) saturate(1.4)}.legend{gap:16px!important}.legend-item{font-size:15px!important}.legend .share-status{font-size:14px}.legend .share-status > b{margin-inline-start:0;font-size:inherit;letter-spacing:inherit}.profile strong{white-space:nowrap}.profile .xp i{min-width:0}.cube{transition-duration:.18s}#diceHelp{font-size:17px;min-height:56px}.tile.reward{background:linear-gradient(145deg,#8f7042,#3d3040);border-color:#e9c584}.reduce-motion .event-lottery14>span{animation:none}
 
 /* 称号切换始终显示唯一的已佩戴状态，包括默认称号。 */
 .title-options14 .secondary{display:flex;align-items:center;gap:12px}.title-options14 .secondary.selected{background:linear-gradient(130deg,#3b3652,#282e45);box-shadow:inset 0 0 0 1px #efce8f44}.equipped-badge14{font-size:13px;color:#ffe4b4;border:1px solid #ddc38b88;border-radius:6px;padding:2px 6px;white-space:nowrap}.equipped-badge14[hidden]{display:none}.equipped-title14{font-size:17px;color:#eddbb3;margin:14px 0 12px}
+
+.task-row14{align-items:center}
+.task-main14{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.task-title14{display:block;font-size:22px;line-height:1.45;color:#eef3ff}
+.gold-title14{color:#f2ddaf}
+.task-copy14{display:block;font-size:17px;color:#aebfdb;line-height:1.7;margin:0}
+.task-progress14{min-width:96px;text-align:right;color:#b7c8e6!important;font-size:18px!important}
+.task-progress-empty14{min-width:40px}
+.sign-row14{padding-top:22px;padding-bottom:22px}
+.task-row14 .task-rewards14{min-width:132px;text-align:left}
+.task-row14 .secondary{min-width:140px}
+
+
+/* 每日任务右侧使用统一的固定列宽：长按钮文案不能推挤奖励列；按钮右边缘位置保持不变。 */
+.task-row14 .task-progress14{flex:0 0 96px;width:96px;min-width:96px;box-sizing:border-box;text-align:right}
+.task-row14 .task-rewards14{flex:0 0 132px;width:132px;min-width:132px;box-sizing:border-box;text-align:left}
+.task-row14 > button.secondary{flex:0 0 160px;width:160px;min-width:160px;max-width:160px;box-sizing:border-box;padding-left:10px;padding-right:10px;white-space:nowrap}
+
+/* 所有事件共用的紧凑结局弹窗：只展示结局文案与下一步按钮。 */
+.dialog.event-story-compact14{width:780px;max-width:calc(100vw - 40px);padding:36px 44px}
+.event-story-compact14 .dialog-head{margin-bottom:22px}
+.event-story-compact14 .event-story-copy14{margin:12px 0 26px;line-height:1.75}
+.event-story-compact14 .event-art{display:none}
+
+/* 棋盘搭建任务：并排、等宽、留出间距，保留按钮原有视觉。 */
+.map-build-actions14{display:flex;gap:22px;align-items:stretch;margin-top:28px}
+.map-build-actions14>button{flex:1 1 0;min-width:0;min-height:72px;white-space:nowrap}
+
+/* 探索中触发的指定搭建任务：先接受，探索结束后再前往任务列表。 */
+.map-build-accept14{display:flex;justify-content:center;margin-top:24px}.map-build-accept14>.primary{width:min(100%,520px);min-height:70px}
+
+.profile-actions14{display:flex;gap:18px;align-items:stretch}.profile-actions14>button{flex:1 1 0;min-width:0}
+/* 新版成就：保留任务页的四列布局，但奖励列加宽以容纳称号名称。 */
+.ach-row-v2{align-items:center}
+.ach-row-v2 .task-main14{flex:1 1 auto;min-width:0}
+.ach-row-v2 .task-progress14{flex:0 0 102px;min-width:102px;text-align:right}
+.ach-row-v2 .task-rewards14{flex:0 0 245px;width:245px;min-width:245px;color:#efd39e;font-size:19px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+.ach-row-v2>button.secondary{flex:0 0 164px;width:164px;min-width:164px;max-width:164px}
+
+.profile-identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 0 0 14px;
+}
+.profile-avatar-preview {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid #e3c891;
+  border-radius: 50%;
+  background: #273557;
+}
+.profile-avatar-preview svg { width: 72%; height: 72%; }
+.profile-avatar-preview img, #game .profile .avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+#game .profile .avatar.avatar-has-image { padding: 0; }
+.profile em {
+  width: max-content;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 19px;
+  line-height: 1.22;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: #ffe1a7;
+  background: #46372580;
+  border: 1px solid #bda06480;
+  border-radius: 999px;
+  margin: 6px 0 7px;
+  padding: 2px 10px;
+}
+.profile-identity-controls { display: grid; min-width: 0; gap: 6px; }
+.profile-uid, .profile-avatar-options { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.profile-uid label { color: #bbc7e6; font-size: 13px; }
+.profile-uid input {
+  width: 10.5ch;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #f0e8fe;
+  font: 600 16px/1.4 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.profile-uid button, .profile-avatar-options button {
+  min-height: 36px;
+  border: 1px solid #596991;
+  border-radius: 8px;
+  background: #222e4b;
+  color: #e8efff;
+  padding: 4px 9px;
+  font-size: 13px;
+  touch-action: manipulation;
+}
+.profile-avatar-options .profile-avatar-option {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  padding: 3px;
+}
+.profile-avatar-option svg { width: 24px; height: 24px; }
+.profile-avatar-options [aria-pressed="true"] { border-color: #f5d59c; background: #433952; }
+@media (pointer: coarse) {
+  .profile-uid button, .profile-avatar-options button { min-height: 42px; }
+  .profile-avatar-options .profile-avatar-option { width: 42px; }
+}
+
+.forum-author {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 12px;
+  color: #c6d7ef;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.forum-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 1px solid #798ab0;
+  background: #273557;
+}
+.forum-avatar svg { width: 68%; height: 68%; }
+.forum-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.forum-post-byline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.forum-post-byline .forum-author {
+  min-width: 0;
+  margin: 0;
+}
+.forum-feed .forum-post-avatar {
+  flex: 0 0 48px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  padding: 0;
+  background: none;
+}
+.forum-post-avatar .forum-avatar { width: 100%; height: 100%; }
+.forum-avatar.has-forum-title { border: 2px solid #e5c88d; }
+.forum-author { flex-wrap: wrap; }
+.forum-author-title {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border: 1px solid #b89d6466;
+  border-radius: 999px;
+  padding: 3px 9px;
+  background: #473b294d;
+  color: #f0d296;
+  font-size: 13px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.forum-player-identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.forum-player-identity .forum-avatar { width: 76px; height: 76px; flex: 0 0 76px; }
+.forum-player-identity > div { display: grid; gap: 8px; min-width: 0; }
+.forum-player-identity strong { font-size: 26px; overflow-wrap: anywhere; }
+.forum-player-identity .forum-author-title {
+  max-width: 100%;
+  font-size: 16px;
+  font-weight: 650;
+  padding: 4px 11px;
+}
+.forum-player-stats {
+  display: flex;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 16px 0;
+  border-block: 1px solid #5a6d9759;
+}
+.forum-player-stats > div { flex: 1 1 94px; }
+.forum-player-stats dt { color: #bdcde6; font-size: 15px; }
+.forum-player-stats dd { margin: 5px 0 0; font-size: 23px; color: #f3deb2; font-variant-numeric: tabular-nums; }
+.forum-player-panel .section-title14 small { font-size: 14px; color: #b9c7e0; }
+
+.potato-avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.potato-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.potato-mail-reward {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  margin: 0 0 20px;
+}
+.potato-mail-reward strong { color: #f2dba8; font-size: 20px; }
+.official-mail-body .potato-mail-reward p { margin: 5px 0 0; font-size: 16px; color: #bdcde6; }
+
+.game-help-sections { display: grid; gap: 12px; }
+.game-help-section {
+  border: 1px solid #536b9759;
+  border-radius: 12px;
+  background: #112039;
+}
+.game-help-section > summary {
+  min-height: 44px;
+  padding: 12px 18px;
+  color: #ecf1ff;
+  font-size: 19px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.game-help-section > summary::marker { color: #f0d296; }
+.game-help-section > summary:focus-visible {
+  outline: 2px solid #83cef2;
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+.game-help-section dl {
+  margin: 0;
+  padding: 0 18px 4px;
+}
+.game-help-section dl > div {
+  display: grid;
+  grid-template-columns: minmax(160px, .85fr) minmax(0, 2fr);
+  gap: 5px 20px;
+  padding: 11px 0;
+  border-top: 1px solid #566c9152;
+}
+.game-help-section dt { color: #f0ddba; font-weight: 650; overflow-wrap: anywhere; }
+.game-help-section dd { margin: 0; color: #c5d2ed; line-height: 1.55; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .game-help-section dl > div { grid-template-columns: minmax(0, 1fr); }
+}
+
+.comments-list14 .comment { white-space: normal; }
+.comment-head14 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.comment-head14 small { overflow-wrap: anywhere; }
+.comment-actions14 { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.comment-actions14 .text-button { padding-inline: 8px; }
+.comments-list14 .comment > p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
