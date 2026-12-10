@@ -42,7 +42,7 @@ async def main():
     cli.add_argument("--screenshots", type=Path)
     args = cli.parse_args()
     base = args.base.rstrip("/") + "/"
-    slugs = ["yantu", "scavenger", "star-chess", "foundry", "industry-research"]
+    slugs = ["yantu", "scavenger", "star-chess", "foundry", "industry-research", "donor-management"]
     routes = ["", "projects/", "play/", "design/", "about/", "play/foundry/", "play/star-chess/"]
     routes += [f"{kind}/{slug}/" for kind in ("projects", "design") for slug in slugs]
     async with async_playwright() as playwright:
@@ -71,7 +71,7 @@ async def main():
             await get(page, base, "projects/")
             titles = await page.locator("[data-catalog] .project-card h3").all_text_contents()
             assert titles[0] == "游戏造物局" and titles[-2:] == ["研途：三年之约", "末日拾荒者"], titles
-            assert await page.locator("[data-catalog] .project-card:visible").count() == 5
+            assert await page.locator("[data-catalog] .project-card:visible").count() == len(slugs)
             assert await page.locator("[data-catalog] a[href*='/play/']").count() == 0
             await page.get_by_role("button", name="独立游戏", exact=True).click()
             assert await page.locator("[data-catalog] .project-card:visible").count() == 2
@@ -81,6 +81,14 @@ async def main():
             assert await page.locator("[data-catalog] .project-card:visible").count() == 1
             await page.go_back()
             assert await page.locator("[data-catalog] .project-card:visible").count() == 2
+            await page.get_by_role("button", name="后台系统", exact=True).click()
+            backend = page.locator("[data-catalog] .project-card:visible")
+            assert await backend.count() == 1
+            await backend.get_by_role("link", name="项目详情").click()
+            assert await page.get_by_role("heading", name="妇儿基金会关系人维护后台").is_visible()
+            assert await page.locator(".flow-nodes li").count() == 4
+            await page.get_by_role("link", name="查看六张业务表的分工").click()
+            assert await page.locator("#design-rules .design-rules > div").count() == 6
             await get(page, base, "design/foundry/")
             assert await page.locator("#design-flow .flow-nodes li").count() == 5
             assert await page.locator("#design-rules .design-rules > div").count() == 3
@@ -139,7 +147,7 @@ async def main():
                         is_mobile=size[0] < 500 or size[1] < 500,
                     )
                     page = await mobile.new_page()
-                    for route in ("", "projects/", "projects/scavenger/", "design/", "design/foundry/", "design/yantu/", "play/", "play/foundry/", "play/star-chess/"):
+                    for route in ("", "projects/", "projects/scavenger/", "projects/donor-management/", "design/", "design/foundry/", "design/yantu/", "design/donor-management/", "play/", "play/foundry/", "play/star-chess/"):
                         await get(page, base, route)
                         await ensure_layout(page)
                         if route == "" and size[0] == 390 and args.screenshots:

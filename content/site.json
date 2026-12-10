@@ -2,9 +2,9 @@
   "name": "周净同",
   "english": "JINGTONG ZHOU",
   "title": "个人作品集",
-  "description": "周净同的个人作品集，收录项目案例、设计提案、调研报告和可在线试玩的作品。",
+  "description": "周净同的个人作品集，收录游戏项目、后台系统、设计提案与调研报告。",
   "featured": "foundry",
-  "order": ["foundry", "star-chess", "industry-research", "yantu", "scavenger"],
+  "order": ["foundry", "star-chess", "industry-research", "donor-management", "yantu", "scavenger"],
   "roles": ["玩法策划", "系统策划", "游戏项目管理"],
   "background": "本科就读于四川大学环境工程专业，现为清华大学深圳国际研究生院在读研究生。",
   "skills": [
