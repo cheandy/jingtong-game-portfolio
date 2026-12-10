@@ -204,8 +204,12 @@ for (const p of projects) {
     <dl class="project-facts"><div><dt>个人职责</dt><dd>${esc(p.role)}</dd></div><div><dt>版本与交付</dt><dd>${esc(p.version)}</dd></div><div><dt>开发与制作</dt><dd>${esc(p.stack)}</dd></div></dl>
     ${design && (design.heading || p.category !== '行业调研') ? `<section class="case-section"><h2>${esc(designHeading)}</h2>${flowDiagram(design)}
       ${link(relative(from, note + '#design-rules'), `查看${rulesTitle}`, 'text-link')}</section>` : ''}
-    <div class="case-columns">${p.sections.map(([name, copy]) =>
-      `<section class="case-section"><h2>${esc(name)}</h2><p>${esc(copy)}</p></section>`).join('')}</div>
+    <div class="case-columns">${p.sections.map(([name, copy]) => `
+      <section class="case-section"><h2>${esc(name)}</h2>
+        ${Array.isArray(copy)
+          ? `<ul class="case-points">${copy.map(([label, detail]) => `<li><strong>${esc(label)}</strong> ${esc(detail)}</li>`).join('')}</ul>`
+          : `<p>${esc(copy)}</p>`}
+      </section>`).join('')}</div>
     ${projectGallery.length ? `<section class="case-section"><div class="section-heading"><h2>${mainScreen ? '更多实机截图' : '实机截图'}</h2>${p.captureLabel ? `<p class="source-note">${esc(p.captureLabel)}</p>` : ''}</div>
       <div class="gallery${projectGallery.length === 2 ? ' gallery-pair' : ''}">${projectGallery.map(([file, caption]) => `<figure><a data-lightbox href="${relative(from, file)}">${image(from, file, caption)}</a><figcaption>${esc(caption)}</figcaption></figure>`).join('')}</div></section>` : ''}
     <aside class="case-next"><div><h2>体验与延伸</h2><p>${esc(hasDemo(p) ? p.demo.controls : p.availability)}</p></div>

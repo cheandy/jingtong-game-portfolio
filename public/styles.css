@@ -136,6 +136,10 @@ h1, .section-heading h2, .card-info h3 { font-family: var(--display); font-weigh
 .case-section h2, .case-next h2, .about-layout h2, .player-notes h2 { font-size: clamp(1.3rem, 2vw, 1.65rem); letter-spacing: -.03em; margin-bottom: .55rem; }
 .case-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
 .case-columns .case-section { border-top: 1px solid var(--line); padding-top: 1.1rem; }
+.case-points { padding-inline-start: 1.15em; color: var(--muted); }
+.case-points li + li { margin-top: .55rem; }
+.case-points li::marker { color: var(--accent); }
+.case-points strong { color: var(--ink); margin-inline-end: .35em; }
 .design-flow { margin-block: 1rem .75rem; padding: clamp(.8rem, 2vw, 1.25rem); border: 2px solid var(--line); background: var(--surface); }
 .design-flow > figcaption { color: var(--ink); font-weight: 700; margin-bottom: .9rem; }
 .flow-nodes { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); gap: 1.6rem; }
