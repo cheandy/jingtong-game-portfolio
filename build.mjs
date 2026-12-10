@@ -89,7 +89,7 @@ async function page(path, group, title, desc, body, media) {
   const from = in404 ? '' : path;
   const navHref = target => in404 && siteUrl ? new URL(target, siteUrl).href : relative(from, target);
   const index = path === '';
-  const fullTitle = index ? `${site.name}｜游戏设计作品集` : `${title}｜${site.name}`;
+  const fullTitle = index ? `${site.name}｜${site.title}` : `${title}｜${site.name}`;
   const icon = `${navHref('favicon.svg')}?v=${iconVersion}`;
   const html = `<!doctype html>
 <html lang="zh-CN">
@@ -114,13 +114,13 @@ async function page(path, group, title, desc, body, media) {
   <a class="skip" href="#main">跳至内容</a>
   <header class="site-header">
     <div class="frame topbar">
-      <a class="brand" href="${navHref('')}" aria-label="周净同，作品集首页"><img class="brand-logo" src="${icon}" alt="" width="40" height="40"><span><strong>${esc(site.name)}</strong><small>游戏设计作品集</small></span></a>
+      <a class="brand" href="${navHref('')}" aria-label="${esc(site.name)}，作品集首页"><img class="brand-logo" src="${icon}" alt="" width="40" height="40"><span><strong>${esc(site.name)}</strong><small>${esc(site.title)}</small></span></a>
       <nav aria-label="站点导航">${nav.map(([target, name]) =>
         `<a href="${navHref(target)}"${group === target ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</nav>
     </div>
   </header>
   <main id="main" class="frame">${body}</main>
-  <footer class="site-footer"><div class="frame footer-inner"><span>${esc(site.name)} <small>游戏设计作品集</small></span>${link(navHref('about/'), '关于作者')}</div></footer>
+  <footer class="site-footer"><div class="frame footer-inner"><span>${esc(site.name)} <small>${esc(site.title)}</small></span>${link(navHref('about/'), '关于作者')}</div></footer>
 </body>
 </html>
 `;
@@ -154,8 +154,7 @@ await page('', '', '首页', site.description, `
   <section class="home-hero" aria-labelledby="hero-title">
     <div class="hero-copy">
       <p class="eyebrow"><span class="accent-rule"></span>${esc(site.name)} <span class="eyebrow-divider"></span> ${esc(site.english)}</p>
-      <h1 id="hero-title"><span>游戏设计</span><span>作品集</span></h1>
-      <p class="hero-summary">${esc(site.bio)}</p>
+      <h1 id="hero-title">${esc(site.title)}</h1>
     </div>
     <nav class="home-entry" aria-label="作品集入口">
       ${homeEntries.map(([url, label, detail]) => `<a href="${url}"><strong>${label}</strong><span>${detail}</span></a>`).join('')}
@@ -167,8 +166,8 @@ await page('', '', '首页', site.description, `
   </section>`, feature.cover);
 
 const categories = [...new Set(projects.map(p => p.category))];
-await page('projects/', 'projects/', '作品', '浏览全部游戏项目、玩法提案与调研。', `
-  ${header('PROJECTS', '作品', '独立游戏、团队协作、玩法提案与调研。')}
+await page('projects/', 'projects/', '作品', '浏览周净同的项目案例、设计提案和调研报告。', `
+  ${header('PROJECTS', '作品', '项目案例、设计提案和调研报告。')}
   <div class="filter-bar" data-filters hidden role="group" aria-label="按项目类型筛选">
     ${['全部', ...categories].map((c, index) =>
       `<button type="button" data-filter="${esc(index ? c : '')}" aria-pressed="${!index}">${esc(c)}</button>`).join('')}

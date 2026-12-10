@@ -1,11 +1,11 @@
 {
   "name": "周净同",
   "english": "JINGTONG ZHOU",
-  "description": "周净同的游戏设计作品集。浏览玩法与系统设计案例、实机 Demo 和策划档案。",
+  "title": "个人作品集",
+  "description": "周净同的个人作品集，收录项目案例、设计提案、调研报告和可在线试玩的作品。",
   "featured": "foundry",
   "order": ["foundry", "star-chess", "industry-research", "yantu", "scavenger"],
   "roles": ["玩法策划", "系统策划", "游戏项目管理"],
-  "bio": "这里放的是我做过的游戏和策划案。可以掷骰收集卡牌，也可以在棋盘上试一次绕后进攻。",
   "background": "本科就读于四川大学环境工程专业，现为清华大学深圳国际研究生院在读研究生。",
   "skills": [
     ["编程", "掌握 R、C 和 Python。"],
