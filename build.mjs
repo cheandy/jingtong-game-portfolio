@@ -153,7 +153,7 @@ const homeEntries = [
 await page('', '', '首页', site.description, `
   <section class="home-hero" aria-labelledby="hero-title">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="accent-rule"></span>${esc(site.name)} <span class="eyebrow-divider"></span> ${esc(site.english)}</p>
+      <p class="eyebrow hero-name"><span class="accent-rule" aria-hidden="true"></span><span>${esc(site.name)}</span> <span lang="en">${esc(site.english)}</span></p>
       <h1 id="hero-title">${esc(site.title)}</h1>
     </div>
     <nav class="home-entry" aria-label="作品集入口">

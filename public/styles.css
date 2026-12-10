@@ -64,6 +64,7 @@ h1, .section-heading h2, .card-info h3 { font-family: var(--display); font-weigh
   pointer-events: none;
 }
 .hero-copy { padding-block: .75rem; animation: enter 500ms ease-out both; }
+.hero-name { font-size: clamp(1.05rem, 2vw, 1.3rem); }
 .hero-copy h1 { margin-block: 1.05rem 1.15rem; font-size: clamp(3.55rem, 5.6vw, 5.15rem); line-height: 1.11; letter-spacing: -.045em; text-shadow: 3px 3px 0 #455672; }
 .home-entry { display: grid; border: 2px solid var(--line); padding: 0 .7rem; background: var(--surface); box-shadow: 4px 4px 0 var(--shadow); }
 .home-entry a { min-height: 49px; display: grid; grid-template-columns: .65rem auto 1fr; align-items: center; gap: .55rem; padding: .5rem .3rem; border-bottom: 1px solid var(--line); transition: background-color 150ms, padding-inline 150ms; }
