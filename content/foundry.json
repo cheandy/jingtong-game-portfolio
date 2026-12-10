@@ -63,13 +63,15 @@
     "showcases": [
       {
         "title": "登录与注册",
-        "description": "原版入口带有动态骰子和轨道效果。玩家可用 UID 或昵称登录，也可注册新账号并获取专属 UID。",
+        "description": "在带有动态骰子和轨道的原版界面中，试用 UID 或昵称登录，或注册并领取演示 UID。",
+        "interactive": "demos/foundry/showcases/account.html",
         "file": "media/foundry/server-auth.webm",
         "poster": "media/foundry/server-auth.webp"
       },
       {
         "title": "管理员后台",
-        "description": "查看运营概览、玩家、作品和评论，再处理一条示例举报并查看处理记录。",
+        "description": "浏览运营数据和论坛内容，处理一条示例举报，再查看生成的处理记录。",
+        "interactive": "demos/foundry/showcases/admin.html",
         "file": "media/foundry/server-admin.webm",
         "poster": "media/foundry/server-admin.webp"
       }

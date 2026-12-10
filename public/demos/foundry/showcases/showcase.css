@@ -1,0 +1,23 @@
+.account-demo { color-scheme: dark; }
+.account-demo .auth-screen { align-content: safe center; }
+.account-demo .auth-assigned { overflow-wrap: anywhere; }
+.account-demo .auth-warning { overflow-wrap: anywhere; }
+.account-demo .auth-foot { color: #a7b8db; }
+.account-demo .auth-tabs button.selected { background: linear-gradient(120deg, #535fae, #704eae); }
+.account-demo .auth-submit { background: linear-gradient(120deg, #614dcb, #7946b0); }
+.account-demo button:focus-visible { outline: 2px solid #e8d6ff; outline-offset: 3px; }
+.account-demo #auth-result h2 { font-size: clamp(1.3rem, 2vw, 1.9rem); }
+
+.admin-demo .demo-note { margin-top: .75rem; }
+.admin-demo .empty { padding: 1rem; }
+.admin-demo #demo-status:not(:empty) { margin-bottom: 1rem; }
+.admin-demo .record .actions { margin-top: .3rem; }
+.admin-demo .table-wrap:focus-visible { outline-offset: 2px; }
+
+@media (max-width: 720px) {
+  .account-demo #account-root .auth-entry { align-content: start; gap: .75rem; padding-block-start: 16px; }
+  .account-demo .auth-illustration { max-height: 120px; }
+  .account-demo .auth-entry .auth-card { padding: 18px 20px; }
+  .account-demo .auth-tabs { margin-bottom: .8rem; }
+  .admin-demo .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

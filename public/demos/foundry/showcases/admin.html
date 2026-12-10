@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>管理员后台演示 · 游戏造物局</title>
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="showcase.css">
+  <script defer src="admin-demo.js"></script>
+</head>
+<body class="admin-demo">
+  <header class="site-header">
+    <div class="shell top"><span class="brand">游戏造物局</span><span class="muted">演示管理员</span></div>
+  </header>
+  <main class="shell main">
+    <nav class="nav" aria-label="后台导航">
+      <button type="button" data-section="overview" aria-current="page">运营概览</button>
+      <button type="button" data-section="reports">举报</button>
+      <button type="button" data-section="works">作品</button>
+      <button type="button" data-section="comments">评论</button>
+      <button type="button" data-section="players">玩家</button>
+      <button type="button" data-section="audit">处理记录</button>
+    </nav>
+    <p class="muted demo-note">本页为后台功能演示，所有数据均为示例。</p>
+    <div class="section-head"><h1 id="section-title">运营概览</h1><button id="reset" type="button">重置演示</button></div>
+    <p id="demo-status" role="status"></p>
+    <div class="filters" id="filters" hidden>
+      <label id="search-label" hidden>筛选记录<input type="search" id="search" placeholder="输入关键词"></label>
+      <label id="report-filter" hidden>处理状态
+        <select id="status"><option value="">全部</option><option>待处理</option><option>已结案</option><option>已驳回</option></select>
+      </label>
+    </div>
+    <div id="content"></div>
+  </main>
+  <dialog aria-labelledby="action-title">
+    <form>
+      <h2 id="action-title"></h2>
+      <p id="action-target" class="muted"></p>
+      <label>处理原因<textarea name="reason" maxlength="100" rows="3" required autofocus></textarea></label>
+      <div class="actions"><button id="cancel" type="button">取消</button><button type="submit" class="primary">确认</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

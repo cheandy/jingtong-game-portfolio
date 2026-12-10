@@ -78,3 +78,46 @@ if (player) {
     fullscreen.textContent = document.fullscreenElement === player ? '退出全屏' : '全屏体验';
   });
 }
+
+const showcases = document.querySelector('[data-showcases]');
+if (showcases) {
+  const panel = showcases.querySelector('[data-showcase-panel]');
+  const heading = panel.querySelector('h3');
+  const close = panel.querySelector('[data-showcase-close]');
+  const links = showcases.querySelectorAll('[data-showcase-title]');
+  let active;
+  let frame;
+
+  for (const link of links) {
+    link.setAttribute('aria-expanded', 'false');
+    link.setAttribute('aria-controls', panel.id);
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (active !== link) {
+        active?.setAttribute('aria-expanded', 'false');
+        active = link;
+        active.setAttribute('aria-expanded', 'true');
+        heading.textContent = link.dataset.showcaseTitle;
+        frame?.remove();
+        frame = document.createElement('iframe');
+        frame.title = `${heading.textContent}交互演示`;
+        frame.setAttribute('sandbox', 'allow-scripts allow-forms');
+        frame.src = link.href;
+        panel.append(frame);
+        panel.hidden = false;
+      }
+      heading.focus({preventScroll: true});
+      panel.scrollIntoView({block: 'start'});
+    });
+  }
+
+  close.addEventListener('click', () => {
+    frame.remove();
+    frame = undefined;
+    panel.hidden = true;
+    active.setAttribute('aria-expanded', 'false');
+    active.focus();
+    active = undefined;
+  });
+}

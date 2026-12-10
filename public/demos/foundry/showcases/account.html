@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录与注册演示 · 游戏造物局</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../plan.css">
+  <link rel="stylesheet" href="account.css">
+  <link rel="stylesheet" href="showcase.css">
+  <script defer src="../stellar-dice.js"></script>
+  <script defer src="account-demo.js"></script>
+</head>
+<body class="account-demo">
+<main id="account-root">
+  <section class="auth-screen auth-entry" aria-labelledby="auth-title">
+    <div class="auth-hero">
+    <div class="auth-brand">
+      <div class="auth-logo"><span aria-hidden="true">✧</span> · SHOW YOUR GAME</div>
+      <h1 id="auth-title">游戏造物局</h1>
+      <p>每一步，发现新灵感。</p>
+    </div>
+    <div class="auth-illustration" aria-hidden="true">
+      <div class="auth-orbit auth-orbit-back"><i></i></div>
+      <div class="auth-orbit auth-orbit-front"><i></i></div>
+      <div class="auth-orbit auth-orbit-faint"></div>
+      <div class="auth-dice-scene"><div class="cube" id="auth-cube"></div></div>
+      <div class="auth-collectible auth-collectible-controller">
+        <svg class="auth-card-icon auth-controller" viewBox="0 0 80 52" focusable="false">
+          <path d="M26 9h28c9 0 15 5 18 14l5 15c2 7-5 11-10 7l-10-9H23l-10 9c-5 4-12 0-10-7l5-15c3-9 9-14 18-14Z" fill="#634078" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M19 23h12m-6-6v12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+          <g fill="currentColor">
+            <circle cx="55" cy="17" r="2.5"/>
+            <circle cx="49" cy="23" r="2.5"/>
+            <circle cx="61" cy="23" r="2.5"/>
+            <circle cx="55" cy="29" r="2.5"/>
+          </g>
+        </svg>
+      </div>
+      <div class="auth-collectible auth-collectible-pacman"><span class="auth-card-icon auth-pacman"></span></div>
+      <div class="auth-collectible auth-collectible-gem"><span class="auth-card-icon auth-gem"></span></div>
+      <span class="auth-twinkle auth-twinkle-left">✦</span>
+      <span class="auth-twinkle auth-twinkle-top">✧</span>
+      <span class="auth-twinkle auth-twinkle-right">✦</span>
+      <span class="auth-twinkle auth-twinkle-bottom">✧</span>
+    </div>
+  </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs" role="group" aria-label="选择登录或注册">
+        <button id="auth-login-tab" class="selected" type="button" aria-pressed="true">账号登录</button>
+        <button id="auth-register-tab" type="button" aria-pressed="false">注册新旅人</button>
+      </div>
+      <form id="auth-form" autocomplete="off">
+        <div id="auth-login">
+          <div class="auth-identity-label">
+            <label id="auth-account-label" for="auth-account">UID 登录</label>
+            <button id="auth-login-method" type="button">使用昵称登录</button>
+          </div>
+          <input id="auth-account" value="DEMO-0001" maxlength="24" required>
+        </div>
+        <label id="auth-register" hidden>演示昵称
+          <input id="auth-name" maxlength="16" minlength="2" placeholder="例如 星海旅人" disabled>
+        </label>
+        <label>演示密码
+          <input type="password" value="portfolio-demo" readonly autocomplete="off">
+        </label>
+        <p id="auth-error" role="alert"></p>
+        <button class="auth-submit" id="auth-submit" type="submit">登录演示账号</button>
+      </form>
+      <div id="auth-result" hidden>
+        <h2 tabindex="-1"></h2>
+        <p class="auth-assigned"></p>
+        <p class="auth-warning"></p>
+        <button class="auth-submit" type="button" id="auth-return">返回登录</button>
+      </div>
+      <p class="auth-foot">仅使用演示账号，密码已填好。操作随本次演示结束。</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

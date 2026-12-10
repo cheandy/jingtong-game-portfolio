@@ -29,7 +29,7 @@ if (byId.size !== projects.length || !byId.has(site.featured)) throw new Error('
 for (const p of projects) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.id)) throw new Error(`Invalid project ID: ${p.id}`);
   if (p.related && !byId.has(p.related)) throw new Error(`Unknown related project: ${p.related}`);
-  const showcaseAssets = p.demo?.showcases?.flatMap(({file, poster}) => [file, poster]) ?? [];
+  const showcaseAssets = p.demo?.showcases?.flatMap(({file, poster, interactive}) => [file, poster, interactive]) ?? [];
   for (const path of [p.cover, p.demo?.file, ...showcaseAssets, ...p.gallery?.map(([file]) => file) ?? []].filter(Boolean)) {
     if (!/^(?:media|demos)\/[a-z0-9/.-]+$/.test(path) || !path.split('/').every(part => part && part !== '.' && part !== '..')) {
       throw new Error(`Invalid asset path: ${path}`);
@@ -251,8 +251,10 @@ for (const p of projects) {
     const play = playPage(p);
     const game = relative(play, d.file) + (d.revision ? `?v=${encodeURIComponent(d.revision)}` : '');
     const showcases = d.showcases ?? [];
-    for (const {file, poster} of showcases) {
-      if (!exists(file) || !exists(poster)) throw new Error(`Missing showcase media: ${file} or ${poster}`);
+    for (const {file, poster, interactive} of showcases) {
+      for (const asset of [file, poster, interactive]) {
+        if (!exists(asset)) throw new Error(`Missing showcase asset: ${asset}`);
+      }
     }
     await page(play, 'play/', d.title ?? p.title, p.summary, `
       <div class="player-page">
@@ -266,13 +268,25 @@ for (const p of projects) {
         </div>
         <div class="player-notes"><div><h2>操作方法</h2><p>${esc(d.controls)}</p></div><div><h2>设备与存档</h2><p>${esc(d.compatibility)} ${esc(d.storage)}</p></div></div>
         <div class="actions">${button(play, from, '返回项目详情')}<a class="button" href="${game}" target="_blank" rel="noopener">在新标签打开 Demo</a></div>
-        ${showcases.length ? `<section class="case-section" aria-labelledby="server-showcase-title">
+        ${showcases.length ? `<section class="case-section" data-showcases aria-labelledby="server-showcase-title">
           <h2 id="server-showcase-title">服务版功能演示</h2>
-          <div class="player-showcases">${showcases.map(({title, description, file, poster}) => `
-            <figure><video controls playsinline preload="none" poster="${esc(relative(play, poster))}" aria-label="${esc(title)}演示视频">
-              <source src="${esc(relative(play, file))}" type="video/webm">
-              ${link(relative(play, file), `打开${title}演示视频`)}
-            </video><figcaption><h3>${esc(title)}</h3><p>${esc(description)}</p></figcaption></figure>`).join('')}
+          <p class="source-note">交互演示使用示例数据，操作仅在当前演示中生效。</p>
+          <div class="player-showcases">${showcases.map(({title, description, file, poster, interactive}) => `
+            <article class="showcase-card">
+              ${image(play, poster, '')}
+              <div class="showcase-copy"><h3>${esc(title)}</h3><p>${esc(description)}</p>
+                <a class="button primary" href="${esc(relative(play, interactive))}" data-showcase-title="${esc(title)}">体验${esc(title)}</a>
+                <details><summary>查看原版录屏</summary>
+                  <video controls playsinline preload="none" poster="${esc(relative(play, poster))}" aria-label="${esc(title)}演示视频">
+                    <source src="${esc(relative(play, file))}" type="video/webm">
+                    ${link(relative(play, file), `打开${title}演示视频`)}
+                  </video>
+                </details>
+              </div>
+            </article>`).join('')}
+          </div>
+          <div class="showcase-panel" id="showcase-preview" data-showcase-panel hidden>
+            <div class="showcase-bar"><h3 tabindex="-1"></h3><button class="button" type="button" data-showcase-close>收起演示</button></div>
           </div>
         </section>` : ''}
         ${d.credits ? `<section id="credits" class="case-section player-credits"><h2>素材与技术来源</h2>
