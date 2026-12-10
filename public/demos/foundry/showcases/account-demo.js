@@ -11,6 +11,11 @@ const registerTab = document.querySelector('#auth-register-tab');
 const result = document.querySelector('#auth-result');
 const resultTitle = result.querySelector('h2');
 const error = document.querySelector('#auth-error');
+const screen = document.querySelector('.auth-screen');
+const loading = document.querySelector('#auth-loading');
+const progressBar = loading.querySelector('progress');
+const percentage = loading.querySelector('.auth-transit-meter span');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const accounts = [{ uid: 'DEMO-0001', nickname: '示例旅人' }];
 let current = accounts[0];
@@ -42,6 +47,24 @@ function fillAccount() {
   method.textContent = byNickname ? '使用 UID 登录' : '使用昵称登录';
 }
 
+async function showLoading(label) {
+  loading.querySelector('[role="status"]').textContent = label;
+  progressBar.value = 0;
+  percentage.textContent = '0%';
+  screen.inert = true;
+  loading.hidden = false;
+  loading.focus();
+
+  // Give the visitor time to see the original transition in the local demo.
+  const steps = reducedMotion.matches ? 1 : 10;
+  for (let step = 1; step <= steps; step++) {
+    await new Promise(resolve => setTimeout(resolve, 140));
+    progressBar.value = step * 100 / steps;
+    percentage.textContent = `${progressBar.value}%`;
+  }
+  await new Promise(resolve => setTimeout(resolve, 100));
+}
+
 method.addEventListener('click', () => {
   byNickname = !byNickname;
   fillAccount();
@@ -54,8 +77,9 @@ result.querySelector('#auth-return').addEventListener('click', () => {
   accountField.focus();
 });
 
-form.addEventListener('submit', event => {
+form.addEventListener('submit', async event => {
   event.preventDefault();
+  if (!loading.hidden) return;
   if (registering) {
     const nickname = nicknameField.value.trim();
     if (nickname.length < 2) {
@@ -83,6 +107,7 @@ form.addEventListener('submit', event => {
     current = match;
   }
 
+  await showLoading(registering ? '正在创建演示账号…' : '正在进入造物局…');
   fillAccount();
   form.hidden = true;
   result.hidden = false;
@@ -91,5 +116,7 @@ form.addEventListener('submit', event => {
   result.querySelector('.auth-warning').textContent = registering
     ? `${current.nickname}，这个 UID 可用于本次演示登录。`
     : `欢迎回来，${current.nickname}。`;
+  loading.hidden = true;
+  screen.inert = false;
   resultTitle.focus();
 });

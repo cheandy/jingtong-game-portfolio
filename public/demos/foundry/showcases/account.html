@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="account.css">
   <link rel="stylesheet" href="showcase.css">
   <script defer src="../stellar-dice.js"></script>
-  <script defer src="account-demo.js"></script>
+  <script defer src="account-demo.js?v=2"></script>
 </head>
 <body class="account-demo">
 <main id="account-root">
@@ -75,6 +75,16 @@
         <button class="auth-submit" type="button" id="auth-return">返回登录</button>
       </div>
       <p class="auth-foot">仅使用演示账号，密码已填好。操作随本次演示结束。</p>
+    </div>
+  </section>
+  <section class="auth-transit" id="auth-loading" tabindex="-1" aria-labelledby="auth-loading-label" hidden>
+    <span class="auth-transit-orbit" aria-hidden="true">
+      <span class="auth-transit-star"></span><i class="auth-transit-spark"></i>
+    </span>
+    <p id="auth-loading-label" role="status"></p>
+    <div class="auth-transit-meter">
+      <progress max="100" value="0" aria-label="演示加载进度"></progress>
+      <span aria-hidden="true">0%</span>
     </div>
   </section>
 </main>

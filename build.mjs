@@ -272,11 +272,11 @@ for (const p of projects) {
         ${showcases.length ? `<section class="case-section" data-showcases aria-labelledby="server-showcase-title">
           <h2 id="server-showcase-title">服务版功能演示</h2>
           <p class="source-note">交互演示使用示例数据，操作仅在当前演示中生效。</p>
-          <div class="player-showcases">${showcases.map(({title, description, file, poster, interactive}) => `
+          <div class="player-showcases">${showcases.map(({title, description, file, poster, interactive, revision}) => `
             <article class="showcase-card">
               ${image(play, poster, '')}
               <div class="showcase-copy"><h3>${esc(title)}</h3><p>${esc(description)}</p>
-                <a class="button primary" href="${esc(relative(play, interactive))}" data-showcase-title="${esc(title)}">体验${esc(title)}</a>
+                <a class="button primary" href="${esc(relative(play, interactive))}${revision ? `?v=${encodeURIComponent(revision)}` : ''}" data-showcase-title="${esc(title)}">体验${esc(title)}</a>
                 <details><summary>查看原版录屏</summary>
                   <video controls playsinline preload="none" poster="${esc(relative(play, poster))}" aria-label="${esc(title)}演示视频">
                     <source src="${esc(relative(play, file))}" type="video/webm">

@@ -65,6 +65,7 @@
         "title": "登录与注册",
         "description": "在带有动态骰子和轨道的原版界面中，试用 UID 或昵称登录，或注册并领取演示 UID。",
         "interactive": "demos/foundry/showcases/account.html",
+        "revision": "2",
         "file": "media/foundry/server-auth.webm",
         "poster": "media/foundry/server-auth.webp"
       },
