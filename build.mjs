@@ -74,13 +74,14 @@ const playLink = (from, p, kind = 'primary') =>
   hasDemo(p) ? button(from, playPage(p), '开始试玩', kind) : '';
 
 function flowDiagram(design, compact = false) {
-  const steps = design.steps.map(([name, copy]) => `<li>
-    <strong>${esc(name)}</strong>${compact ? '' : `<span>${esc(copy)}</span>`}
+  const steps = design.steps.map(([name, copy], index) => `<li>
+    ${compact ? '' : `<span class="flow-index" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>`}
+    <strong>${esc(name)}</strong>${compact ? '' : `<span class="flow-copy">${esc(copy)}</span>`}
   </li>`).join('');
-  return `<figure class="design-flow${compact ? ' compact-flow' : ''}">
+  return `<figure class="design-flow ${compact ? 'compact-flow' : 'expanded-flow'}">
     ${compact ? '' : `<figcaption>${esc(design.flowTitle)}</figcaption>`}
-    <ol class="flow-nodes" aria-label="${esc(design.flowTitle)}" style="--steps:${design.steps.length}">${steps}</ol>
-    ${!compact && design.feedback ? `<p class="flow-return">${esc(design.feedback)}</p>` : ''}
+    <ol class="flow-nodes" role="list" aria-label="${esc(design.flowTitle)}" style="--steps:${design.steps.length}">${steps}</ol>
+    ${!compact && design.feedback ? `<p class="flow-return"><span class="flow-return-arrow" aria-hidden="true"></span><span>${esc(design.feedback)}</span></p>` : ''}
   </figure>`;
 }
 
@@ -203,7 +204,7 @@ for (const p of projects) {
         <p class="source-note">${p.captureLabel ? `${esc(p.captureLabel)} · ` : ''}点击图片放大</p></div>
       ${mainScreenImage(from, p, 'main-interface-image')}
     </section>` : ''}
-    <dl class="project-facts"><div><dt>个人职责</dt><dd>${esc(p.role)}</dd></div><div><dt>版本与交付</dt><dd>${esc(p.version)}</dd></div><div><dt>开发与制作</dt><dd>${esc(p.stack)}</dd></div></dl>
+    <dl class="project-facts"><div><dt>个人职责</dt><dd>${esc(p.role)}</dd></div></dl>
     ${design && (design.heading || p.category !== '行业调研') ? `<section class="case-section"><h2>${esc(designHeading)}</h2>${flowDiagram(design)}
       ${link(relative(from, note + '#design-rules'), `查看${rulesTitle}`, 'text-link')}</section>` : ''}
     <div class="case-columns">${p.sections.map(([name, copy]) => `
