@@ -23,6 +23,13 @@
   "cover": "media/donor-management/portrait-dashboard.png",
   "coverAlt": "妙搭捐赠人画像看板实机截图。上方是筛选与统计，下方是脱敏后的捐赠人画像示例。",
   "coverTop": true,
+  "galleryTitle": "系统设计图",
+  "captureLabel": "选自产品说明书，点击图片放大",
+  "gallery": [
+    ["media/donor-management/relations.png", "六张业务表如何关联到捐赠人主档"],
+    ["media/donor-management/review.png", "三级审核中的身份校验、状态更新与驳回处理"],
+    ["media/donor-management/access.png", "反馈页如何校验访问令牌并筛选可公开字段"]
+  ],
   "sections": [
     ["机构的需求", [
       ["统一档案", "各部门原先用各自的 Excel 记录捐赠信息，查一位捐赠人的合作历史常要翻几份表。"],

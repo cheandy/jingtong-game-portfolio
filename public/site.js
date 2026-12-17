@@ -31,8 +31,8 @@ const lightboxLinks = document.querySelectorAll('[data-lightbox]');
 if (lightboxLinks.length && typeof HTMLDialogElement !== 'undefined') {
   const dialog = document.createElement('dialog');
   dialog.className = 'lightbox';
-  dialog.setAttribute('aria-label', '查看实机截图');
-  dialog.innerHTML = '<form method="dialog"><button class="button" autofocus>关闭</button></form><figure><img alt=""><figcaption></figcaption></figure>';
+  dialog.setAttribute('aria-label', '查看大图');
+  dialog.innerHTML = '<form method="dialog"><a class="text-link" target="_blank" rel="noopener">打开原图</a><button class="button" autofocus>关闭</button></form><figure><img alt=""><figcaption></figcaption></figure>';
   document.body.append(dialog);
   const image = dialog.querySelector('img');
   const caption = dialog.querySelector('figcaption');
@@ -40,6 +40,7 @@ if (lightboxLinks.length && typeof HTMLDialogElement !== 'undefined') {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     image.src = link.href;
+    dialog.querySelector('a').href = link.href;
     image.alt = link.querySelector('img').alt;
     caption.textContent = image.alt;
     dialog.showModal();

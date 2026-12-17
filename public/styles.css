@@ -192,7 +192,8 @@ h1, .section-heading h2, .card-info h3 { font-family: var(--display); font-weigh
 .gallery figcaption, .source-note { margin-top: .55rem; color: var(--muted); font-size: .88rem; }
 .lightbox { max-width: min(96vw, 1260px); max-height: 94dvh; padding: .7rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
 .lightbox::backdrop { background: rgb(4 8 8 / .86); }
-.lightbox .button { display: flex; margin: 0 0 .6rem auto; }
+.lightbox form { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .6rem; }
+#project-gallery .section-heading { flex-wrap: wrap; gap: .3rem 1rem; }
 .lightbox img { width: auto; max-width: 100%; max-height: 75dvh; object-fit: contain; margin: auto; }
 .lightbox figcaption { margin: .45rem .2rem; color: var(--muted); }
 .case-next { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1.2rem; margin-top: 2rem; background: var(--surface); border: 1px solid var(--line); }

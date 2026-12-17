@@ -209,7 +209,7 @@ for (const p of projects) {
       <div><p class="eyebrow">${esc(p.english)}</p><div class="detail-status">${status(p)}<span>${esc(p.type)}</span></div>
         <h1>${p.title.split('｜').map(part => `<span>${esc(part)}</span>`).join('｜')}</h1><p class="lede">${esc(p.summary)}</p>${awards(p)}
         ${p.notice ? `<p class="notice">${esc(p.notice)}</p>` : ''}
-        <div class="actions">${playLink(from, p)}${button(from, note, `阅读${archiveLabel}`)}</div>
+        <div class="actions">${playLink(from, p)}${button(from, note, `阅读${archiveLabel}`)}${p.galleryTitle && projectGallery.length ? link('#project-gallery', '查看图集', 'button') : ''}</div>
       </div>
       ${mainScreen ? '' : `<div class="detail-visual">${art(from, p, true)}</div>`}
     </header>
@@ -232,7 +232,7 @@ for (const p of projects) {
           ? `<ul class="case-points">${copy.map(([label, detail]) => `<li><strong>${esc(label)}</strong> ${esc(detail)}</li>`).join('')}</ul>`
           : `<p>${esc(copy)}</p>`}
       </section>`).join('')}</div>
-    ${projectGallery.length ? `<section class="case-section"><div class="section-heading"><h2>${mainScreen ? '更多实机截图' : '实机截图'}</h2>${p.captureLabel ? `<p class="source-note">${esc(p.captureLabel)}</p>` : ''}</div>
+    ${projectGallery.length ? `<section id="project-gallery" class="case-section"><div class="section-heading"><h2>${esc(p.galleryTitle ?? (mainScreen ? '更多实机截图' : '实机截图'))}</h2>${p.captureLabel ? `<p class="source-note">${esc(p.captureLabel)}</p>` : ''}</div>
       <div class="gallery${projectGallery.length === 2 ? ' gallery-pair' : ''}">${projectGallery.map(([file, caption]) => `<figure><a data-lightbox href="${relative(from, file)}">${image(from, file, caption)}</a><figcaption>${esc(caption)}</figcaption></figure>`).join('')}</div></section>` : ''}
     <aside class="case-next"><div><h2>体验与延伸</h2><p>${esc(hasDemo(p) ? p.demo.controls : p.availability)}</p></div>
       <div class="actions">${playLink(from, p)}${p.related ? button(from, projectPage(byId.get(p.related)), '查看星际棋战') : button(from, note, archiveLabel)}</div>
@@ -240,7 +240,7 @@ for (const p of projects) {
 
   const chapters = [
     ...(design ? [[design.flowTitle, '#design-flow'], [rulesTitle, '#design-rules']] : []),
-    ...(design && gallery.length ? [['实机对照', '#design-captures']] : []),
+    ...(design && gallery.length ? [[p.galleryTitle ?? '实机对照', '#design-captures']] : []),
     ...a.chapters.map(([name], index) => [name, `#chapter-${index + 1}`]),
   ];
   await page(note, 'design/', a.title, a.summary, `
@@ -258,7 +258,7 @@ for (const p of projects) {
           <dt>${esc(name)}</dt><dd>${esc(decision)}</dd><dd class="design-effect"><span class="effect-mark" aria-hidden="true">↳ </span>${esc(effect)}</dd>
         </div>`).join('')}</dl>
       </section>` : ''}
-      ${design && gallery.length ? `<section id="design-captures" class="archive-section"><h2>实机对照</h2>${p.captureLabel ? `<p class="source-note">${esc(p.captureLabel)}</p>` : ''}<div class="archive-captures">
+      ${design && gallery.length ? `<section id="design-captures" class="archive-section"><h2>${esc(p.galleryTitle ?? '实机对照')}</h2>${p.captureLabel ? `<p class="source-note">${esc(p.captureLabel)}</p>` : ''}<div class="archive-captures">
         ${gallery.map(([file, caption]) => `<figure><a data-lightbox href="${relative(note, file)}">${image(note, file, caption)}</a><figcaption>${esc(caption)}</figcaption></figure>`).join('')}
       </div></section>` : ''}
       ${a.chapters.map(([name, copy], index) => `<section class="case-section" id="chapter-${index + 1}"><h2>${esc(name)}</h2><p>${esc(copy)}</p></section>`).join('')}
