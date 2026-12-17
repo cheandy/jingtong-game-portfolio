@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
-import { cp, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { dirname, join, posix } from 'node:path';
+import { basename, dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -20,15 +20,16 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 }[char]));
 const json = async path => JSON.parse(await readFile(join(root, path), 'utf8'));
 const site = await json('content/site.json');
-const order = new Map(site.order.map((id, index) => [id, index]));
-const files = (await readdir(join(root, 'content'))).filter(file => file.endsWith('.json') && file !== 'site.json');
-const projects = await Promise.all(files.map(file => json(`content/${file}`)));
-projects.sort((a, b) => (order.get(a.id) ?? order.size) - (order.get(b.id) ?? order.size));
+const projects = await Promise.all(site.order.map(async id => {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw new Error('Invalid project ID');
+  const project = await json(`content/${id}.json`);
+  if (project.id !== id) throw new Error(`Project ID mismatch: ${id}`);
+  return project;
+}));
 
 const byId = new Map(projects.map(p => [p.id, p]));
 if (byId.size !== projects.length || !byId.has(site.featured)) throw new Error('Check project IDs and featured project');
 for (const p of projects) {
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.id)) throw new Error(`Invalid project ID: ${p.id}`);
   if (p.related && !byId.has(p.related)) throw new Error(`Unknown related project: ${p.related}`);
   const showcaseAssets = p.demo?.showcases?.flatMap(({file, poster, interactive}) => [file, poster, interactive]) ?? [];
   for (const path of [p.cover, p.demo?.file, ...showcaseAssets, ...p.gallery?.map(([file]) => file) ?? []].filter(Boolean)) {
@@ -39,9 +40,16 @@ for (const p of projects) {
 }
 
 await rm(staging, { recursive: true, force: true });
-await cp(source, staging, { recursive: true, dereference: false });
+function copyAssets(folder) {
+  const projectFolders = new Set(['media', 'demos'].map(name => join(folder, name)));
+  return cp(folder, staging, {
+    recursive: true, force: false,
+    filter: path => !projectFolders.has(dirname(path)) || byId.has(basename(path)),
+  });
+}
+await copyAssets(source);
 if (preview && existsSync(join(root, '.local/assets'))) {
-  await cp(join(root, '.local/assets'), staging, { recursive: true, force: false });
+  await copyAssets(join(root, '.local/assets'));
 }
 const exists = path => path && existsSync(join(staging, path));
 const hasDemo = p => Boolean(exists(p.demo?.file));

@@ -42,7 +42,7 @@ async def main():
     cli.add_argument("--screenshots", type=Path)
     args = cli.parse_args()
     base = args.base.rstrip("/") + "/"
-    slugs = ["yantu", "scavenger", "star-chess", "foundry", "industry-research", "donor-management"]
+    slugs = ["star-chess", "foundry", "industry-research", "donor-management"]
     routes = ["", "projects/", "play/", "design/", "about/", "play/foundry/", "play/star-chess/"]
     routes += [f"{kind}/{slug}/" for kind in ("projects", "design") for slug in slugs]
     async with async_playwright() as playwright:
@@ -64,23 +64,23 @@ async def main():
                     response = await context.request.get(url.split("#", 1)[0])
                     assert response.ok, f"{response.status} {url}"
                     checked.add(url)
-                if route in ("", "projects/yantu/", "play/foundry/", "design/", "design/foundry/") and args.screenshots:
+                if route in ("", "projects/foundry/", "play/foundry/", "design/", "design/foundry/") and args.screenshots:
                     args.screenshots.mkdir(parents=True, exist_ok=True)
                     name = route.strip("/").replace("/", "-") or "home"
                     await page.screenshot(path=args.screenshots / f"{channel}-{name}.png", animations="disabled")
             await get(page, base, "projects/")
             titles = await page.locator("[data-catalog] .project-card h3").all_text_contents()
-            assert titles[0] == "游戏造物局" and titles[-2:] == ["研途：三年之约", "末日拾荒者"], titles
+            assert titles == ["游戏造物局", "将军！星际棋战", "AI 驱动精品小游戏趋势调研", "知更鸟｜捐赠人维护系统"], titles
             assert await page.locator("[data-catalog] .project-card:visible").count() == len(slugs)
             assert await page.locator("[data-catalog] a[href*='/play/']").count() == 0
-            await page.get_by_role("button", name="独立游戏", exact=True).click()
-            assert await page.locator("[data-catalog] .project-card:visible").count() == 2
+            await page.get_by_role("button", name="玩法提案", exact=True).click()
+            assert await page.locator("[data-catalog] .project-card:visible h3").all_text_contents() == ["将军！星际棋战"]
             await page.reload()
-            assert await page.locator("[data-catalog] .project-card:visible").count() == 2
+            assert await page.locator("[data-catalog] .project-card:visible h3").all_text_contents() == ["将军！星际棋战"]
             await page.get_by_role("button", name="团队项目", exact=True).click()
             assert await page.locator("[data-catalog] .project-card:visible").count() == 1
             await page.go_back()
-            assert await page.locator("[data-catalog] .project-card:visible").count() == 2
+            assert await page.locator("[data-catalog] .project-card:visible h3").all_text_contents() == ["将军！星际棋战"]
             await page.get_by_role("button", name="后台系统", exact=True).click()
             backend = page.locator("[data-catalog] .project-card:visible")
             assert await backend.count() == 1
@@ -103,7 +103,7 @@ async def main():
             assert await page.locator("#design-flow .flow-nodes li").count() == 5
             assert await page.locator("#design-rules .design-rules > div").count() == 3
             assert await page.locator("#design-captures [data-lightbox]").count() == 3
-            await get(page, base, "projects/yantu/")
+            await get(page, base, "projects/foundry/")
             await page.locator("[data-lightbox]").first.click()
             assert await page.get_by_role("dialog").is_visible()
             await page.keyboard.press("Escape")
@@ -164,7 +164,7 @@ async def main():
                         is_mobile=size[0] < 500 or size[1] < 500,
                     )
                     page = await mobile.new_page()
-                    for route in ("", "about/", "projects/", "projects/scavenger/", "projects/donor-management/", "design/", "design/foundry/", "design/yantu/", "design/donor-management/", "play/", "play/foundry/", "play/star-chess/"):
+                    for route in ("", "about/", "projects/", "projects/star-chess/", "projects/donor-management/", "design/", "design/foundry/", "design/star-chess/", "design/donor-management/", "play/", "play/foundry/", "play/star-chess/"):
                         await get(page, base, route)
                         await ensure_layout(page)
                         if route == "" and size[0] == 390 and args.screenshots:
