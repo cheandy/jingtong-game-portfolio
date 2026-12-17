@@ -329,14 +329,11 @@ await page('play/', 'play/', '试玩中心', '在浏览器里体验作品集中�
 
 await page('design/', 'design/', '策划档案', '浏览玩法循环、业务流程、系统关系和调研方法。', `
   ${header('DESIGN ARCHIVES', '策划档案', '玩法循环、业务流程、系统关系与调研方法。')}
-  <div class="archive-grid">${projects.map(p => `<article class="archive-card${p.id === feature.id ? ' archive-feature' : ''}">
-    ${p.id === feature.id ? `<a class="archive-image" href="${relative('design/', notePage(p))}" aria-label="阅读${esc(p.title)}策划档案">${art('design/', p, true)}</a>` : ''}
-    <div class="archive-card-body">
+  <div class="archive-grid">${projects.map(p => `<article class="archive-card">
       <p class="eyebrow">${esc(p.archive.kind)} <span class="eyebrow-divider"></span> ${esc(p.title)}</p>
       <h2>${link(relative('design/', notePage(p)), p.archive.title)}</h2><p>${esc(p.archive.summary)}</p>
       ${p.archive.design ? flowDiagram(p.archive.design, true) : ''}
       ${link(relative('design/', notePage(p)), `查看${p.archive.label ?? '策划档案'}`, 'text-link')}
-    </div>
   </article>`).join('')}</div>`, feature.cover);
 
 const toolNames = names => names.map(name => `<span>${esc(name)}</span>`).join('、');
