@@ -105,6 +105,12 @@ h1, .section-heading h2, .card-info h3 { font-family: var(--display); font-weigh
 .status { display: inline-flex; align-items: center; gap: .43rem; border: 1px solid var(--line); padding: .15rem .5rem; font-size: .8rem; line-height: 1.45; color: var(--ink); background: var(--surface-2); }
 .status.playable { border-color: #66724a; color: var(--accent); }
 .status.playable::before { content: ""; width: .38rem; height: .38rem; background: currentColor; }
+.awards { display: flex; flex-wrap: wrap; gap: .4rem 1.3rem; }
+.awards > div { display: flex; align-items: center; gap: .45rem; }
+.awards dt { font-size: .84rem; color: var(--muted); }
+.awards dd { font-weight: 700; color: var(--accent); }
+.detail-hero .awards { margin-top: 1rem; }
+.card-info .awards { font-size: .92rem; }
 .tags { display: flex; flex-wrap: wrap; gap: .4rem .75rem; padding: 0; list-style: none; color: var(--muted); font-size: .81rem; }
 .tags li::before { content: "#"; color: var(--accent); margin-right: .2em; }
 .card-info .actions { margin-top: auto; padding-top: .3rem; }
@@ -122,6 +128,7 @@ h1, .section-heading h2, .card-info h3 { font-family: var(--display); font-weigh
 .detail-hero { display: grid; grid-template-columns: 1fr 1.08fr; align-items: center; gap: clamp(1.25rem, 4vw, 4rem); padding-block: 1.4rem 2rem; }
 .detail-hero-screen { grid-template-columns: 1fr; padding-block: .9rem 1.6rem; }
 .detail-hero h1 { margin-top: .85rem; margin-bottom: .85rem; }
+.detail-hero h1 span:not(:only-child) { white-space: nowrap; }
 .detail-hero .eyebrow { margin-bottom: .8rem; }
 .detail-visual { border: 2px solid var(--line); aspect-ratio: 1.55; overflow: hidden; box-shadow: 4px 4px 0 var(--shadow); }
 .detail-visual > * { height: 100%; object-fit: cover; }
@@ -225,6 +232,15 @@ h1, .section-heading h2, .card-info h3 { font-family: var(--display); font-weigh
 .contents .button { margin-bottom: .25rem; }
 .about-layout { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); border-top: 1px solid var(--line); padding-block: 1.4rem 2rem; }
 .about-profile { display: grid; gap: 1.5rem; }
+.ai-profile { grid-area: 1 / 2 / 3 / 3; padding: clamp(1rem, 2.3vw, 2rem); border: 2px solid var(--line); background: var(--surface); box-shadow: 4px 4px var(--shadow); }
+.ai-profile .text-link { white-space: normal; font-size: .92rem; }
+.ai-tools { margin-block: 1rem .5rem; }
+.ai-tools > div { display: grid; grid-template-columns: 5.4rem 1fr; gap: .2rem .8rem; padding: .75rem 0; border-top: 1px solid var(--line); }
+.ai-tools dt { font-weight: 700; }
+.ai-tools dd { color: var(--muted); }
+.ai-tools span { display: inline-block; }
+.ai-tools strong { display: block; color: var(--accent); }
+.subscriptions dd { color: var(--ink); }
 .skill-list { display: grid; gap: .85rem; }
 .skill-list dt { font-weight: 700; }
 .skill-list dd, .play-history dd span { color: var(--muted); }
@@ -282,6 +298,9 @@ h1, .section-heading h2, .card-info h3 { font-family: var(--display); font-weigh
   .hero-copy h1 { font-size: clamp(3rem, 6vw, 4.5rem); }
   .reading-layout { grid-template-columns: minmax(0, 1fr) 180px; gap: 1.3rem; }
 }
+@media (min-width: 721px) and (max-width: 960px), (max-width: 510px) {
+  .ai-tools > div { grid-template-columns: 1fr; }
+}
 @media (max-width: 720px) {
   :root { --nav-height: 100px; }
   .frame { width: calc(100% - 36px); }
@@ -297,6 +316,7 @@ h1, .section-heading h2, .card-info h3 { font-family: var(--display); font-weigh
   .home-hero::before { inset: 37% 0 0 22%; opacity: .7; }
   .home-work { padding-bottom: 2rem; }
   .project-grid, .reading-layout, .about-layout, .archive-grid, .archive-feature { grid-template-columns: 1fr; }
+  .ai-profile { grid-area: auto; }
   .archive-image { border-right: 0; border-bottom: 1px solid var(--line); min-height: 0; aspect-ratio: 1.7; }
   .archive-captures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .design-rules > div { grid-template-columns: 1fr; gap: .25rem; }

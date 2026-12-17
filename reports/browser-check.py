@@ -85,10 +85,20 @@ async def main():
             backend = page.locator("[data-catalog] .project-card:visible")
             assert await backend.count() == 1
             await backend.get_by_role("link", name="项目详情").click()
-            assert await page.get_by_role("heading", name="江苏省妇女儿童福利基金会关系人维护后台", exact=True).is_visible()
+            assert await page.get_by_role("heading", name="知更鸟｜捐赠人维护系统", exact=True).is_visible()
+            assert await page.locator(".detail-status .status").inner_text() == "已结项"
+            assert await page.locator(".awards dt").all_text_contents() == ["团队", "个人"]
+            assert await page.locator(".awards dd").all_text_contents() == ["最佳方案奖", "最善协同奖"]
             assert await page.locator(".flow-nodes li").count() == 4
             await page.get_by_role("link", name="查看六张业务表的分工").click()
             assert await page.locator("#design-rules .design-rules > div").count() == 6
+            await get(page, base, "about/#ai")
+            assert await page.locator("#ai strong span").all_text_contents() == [
+                "ChatGPT", "DeepSeek", "Grok", "Codex", "Cursor"
+            ]
+            assert await page.locator("#ai .subscriptions span").all_text_contents() == [
+                "ChatGPT Plus × 2", "Cursor Plus × 1"
+            ]
             await get(page, base, "design/foundry/")
             assert await page.locator("#design-flow .flow-nodes li").count() == 5
             assert await page.locator("#design-rules .design-rules > div").count() == 3
@@ -154,7 +164,7 @@ async def main():
                         is_mobile=size[0] < 500 or size[1] < 500,
                     )
                     page = await mobile.new_page()
-                    for route in ("", "projects/", "projects/scavenger/", "projects/donor-management/", "design/", "design/foundry/", "design/yantu/", "design/donor-management/", "play/", "play/foundry/", "play/star-chess/"):
+                    for route in ("", "about/", "projects/", "projects/scavenger/", "projects/donor-management/", "design/", "design/foundry/", "design/yantu/", "design/donor-management/", "play/", "play/foundry/", "play/star-chess/"):
                         await get(page, base, route)
                         await ensure_layout(page)
                         if route == "" and size[0] == 390 and args.screenshots:

@@ -11,9 +11,22 @@
     ["编程", "掌握 R、C 和 Python。"],
     ["英语", "大学英语六级（CET-6）611 分，有海外交流经历。"],
     ["分析与可视化", "熟练使用 SPSS 和 Adobe Illustrator，做过行业分析。"],
-    ["游戏开发", "熟练使用 Godot、Unreal Engine（UE）和 Unity，有独立开发游戏的经历。"],
-    ["AI 工具", "擅长使用 ChatGPT 等对话式 AI，以及 Codex、WorkBuddy 等智能体工具。"]
+    ["游戏开发", "熟练使用 Godot、Unreal Engine（UE）和 Unity，有独立开发游戏的经历。"]
   ],
+  "ai": {
+    "example": "scavenger",
+    "intro": "做游戏时，我用对话式 AI 梳理玩法思路，用智能体辅助编程，也用生成工具制作图片、3D 模型和视频。",
+    "categories": [
+      { "name": "对话式 AI", "primary": ["ChatGPT", "DeepSeek", "Grok"], "tools": ["Gemini", "豆包", "通义千问"] },
+      { "name": "Agent", "primary": ["Codex", "Cursor"], "tools": ["WorkBuddy", "豆包工作", "Trae"] },
+      { "name": "设计", "tools": ["Ardot", "miora"] },
+      { "name": "3D 建模", "tools": ["aholo 3D 模型", "Tripo"] },
+      { "name": "视频制作", "tools": ["Seedance"] },
+      { "name": "图片生成", "tools": ["Nano Banana"] },
+      { "name": "游戏创作", "tools": ["游点灵", "Astrocade"] }
+    ],
+    "subscriptions": ["ChatGPT Plus × 2", "Cursor Plus × 1"]
+  },
   "gamesPlayed": [
     ["《崩坏：星穹铁道》", "约 300 小时", "持续游玩约 3 年"],
     ["《绝区零》", "约 200 小时", "持续游玩约 1 年半"],

@@ -132,13 +132,19 @@ async function page(path, group, title, desc, body, media) {
   await writeFile(destination, html);
 }
 
+function awards(p) {
+  if (!p.awards) return '';
+  return `<dl class="awards" aria-label="结项荣誉">${p.awards.map(([scope, award]) =>
+    `<div><dt>${esc(scope)}</dt><dd>${esc(award)}</dd></div>`).join('')}</dl>`;
+}
+
 function card(from, p, eager = false) {
   return `<article class="project-card" data-category="${esc(p.category)}">
     <a class="card-visual" href="${relative(from, projectPage(p))}" aria-label="查看${esc(p.title)}详情">${art(from, p, eager)}</a>
     <div class="card-info">
       <div class="card-meta"><span>${esc(p.type)}</span>${status(p)}</div>
       <h3>${link(relative(from, projectPage(p)), p.title)}</h3>
-      <p>${esc(p.summary)}</p>${tags(p)}
+      <p>${esc(p.summary)}</p>${awards(p)}${tags(p)}
       <div class="actions">${button(from, projectPage(p), '项目详情')}</div>
     </div>
   </article>`;
@@ -151,7 +157,7 @@ const homeEntries = [
   ['projects/', '全部作品', `${projects.length} 个项目`],
   ['play/', '在线试玩', `${playable.length} 个浏览器 Demo`],
   ['design/', '策划档案', `${projects.length} 份设计案例`],
-  ['about/', '关于我', '个人技能与近期游玩'],
+  ['about/', '关于我', '个人技能与 AI 使用'],
 ];
 await page('', '', '首页', site.description, `
   <section class="home-hero" aria-labelledby="hero-title">
@@ -193,7 +199,7 @@ for (const p of projects) {
     ${link(relative(from, 'projects/'), '全部作品', 'back-link')}
     <header class="detail-hero${mainScreen ? ' detail-hero-screen' : ''}">
       <div><p class="eyebrow">${esc(p.english)}</p><div class="detail-status">${status(p)}<span>${esc(p.type)}</span></div>
-        <h1>${esc(p.title)}</h1><p class="lede">${esc(p.summary)}</p>
+        <h1>${p.title.split('｜').map(part => `<span>${esc(part)}</span>`).join('｜')}</h1><p class="lede">${esc(p.summary)}</p>${awards(p)}
         ${p.notice ? `<p class="notice">${esc(p.notice)}</p>` : ''}
         <div class="actions">${playLink(from, p)}${button(from, note, `阅读${archiveLabel}`)}</div>
       </div>
@@ -227,7 +233,7 @@ for (const p of projects) {
   await page(note, 'design/', a.title, a.summary, `
     ${link(relative(note, 'design/'), '全部策划档案', 'back-link')}
     <div class="reading-layout"><article>
-      ${header(a.kind, a.title, a.summary)}
+      ${header(a.kind, a.title, a.summary)}${awards(p)}
       ${p.notice ? `<p class="notice">${esc(p.notice)}</p>` : ''}
       ${design ? `<section id="design-flow" class="archive-section">
         <h2>${esc(designHeading)}</h2><p>${esc(design.core)}</p>
@@ -320,7 +326,8 @@ await page('design/', 'design/', '策划档案', '浏览玩法循环、业务流
     </div>
   </article>`).join('')}</div>`, feature.cover);
 
-await page('about/', 'about/', '关于', '周净同的个人技能、近期游玩的游戏和教育背景。', `
+const toolNames = names => names.map(name => `<span>${esc(name)}</span>`).join('、');
+await page('about/', 'about/', '关于', '周净同的教育背景、个人技能、AI 使用经验与近期游玩的游戏。', `
   ${header(site.english, site.name, `求职方向为${site.roles.join('、')}。`)}
   <div class="about-layout">
     <div class="about-profile">
@@ -329,6 +336,18 @@ await page('about/', 'about/', '关于', '周净同的个人技能、近期游�
         ${site.skills.map(([title, body]) => `<div><dt>${esc(title)}</dt><dd>${esc(body)}</dd></div>`).join('')}
       </dl></section>
     </div>
+    <section id="ai" class="ai-profile" aria-labelledby="ai-title">
+      <h2 id="ai-title">AI 使用能力</h2>
+      <p>${esc(site.ai.intro)}</p>
+      <dl class="ai-tools">
+        ${site.ai.categories.map(({name, primary, tools}) => `<div>
+          <dt>${esc(name)}</dt>
+          <dd>${primary ? `<strong>主用 ${toolNames(primary)}</strong>` : ''}${toolNames(tools)}</dd>
+        </div>`).join('')}
+        <div class="subscriptions"><dt>每月订阅</dt><dd>${toolNames(site.ai.subscriptions)}</dd></div>
+      </dl>
+      ${link(relative('about/', projectPage(byId.get(site.ai.example))), `AI 辅助美术与编程 ·《${byId.get(site.ai.example).title}》`, 'text-link')}
+    </section>
     <section><h2>最近在玩</h2>
       <dl class="play-history">${site.gamesPlayed.map(([name, hours, duration]) => `<div>
         <dt>${esc(name)}</dt><dd>${esc(hours)}<span>${esc(duration)}</span></dd>
