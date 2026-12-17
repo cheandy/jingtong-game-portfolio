@@ -143,9 +143,17 @@ h1, .section-heading h2, .card-info h3 { font-family: var(--display); font-weigh
 .case-section { margin-top: 2.1rem; }
 .case-section h2, .case-next h2, .about-layout h2, .player-notes h2 { font-size: clamp(1.3rem, 2vw, 1.65rem); letter-spacing: -.03em; margin-bottom: .55rem; }
 .case-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
-.contributions dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr)); gap: 1.5rem 2rem; margin-top: 1.25rem; }
-.contributions dt { border-left: 4px solid var(--accent); padding-left: .65rem; font-weight: 700; font-size: 1.1rem; line-height: 1.45; }
-.contributions dd { color: var(--muted); margin-top: .55rem; }
+.backend-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-block: 1.25rem 1.75rem; padding: 1rem; background: var(--surface); border-block: 1px solid var(--line); }
+.backend-metrics > div { display: flex; flex-direction: column-reverse; text-align: center; }
+.backend-metrics dt { color: var(--muted); font-size: .9rem; }
+.backend-metrics dd { color: var(--accent); font: 400 clamp(1.6rem, 3vw, 2.3rem)/1.35 var(--display); }
+.backend-work { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem 2rem; }
+.backend-work dt, .backend-iteration h3 { border-left: 4px solid var(--accent); padding-left: .65rem; font-weight: 700; font-size: 1.1rem; line-height: 1.45; }
+.backend-work dd, .backend-iteration p { color: var(--muted); margin-top: .55rem; }
+.backend-iteration { margin-top: 1.6rem; padding: 1.2rem; background: var(--surface); }
+@media (max-width: 720px) {
+  .backend-metrics { grid-template-columns: repeat(2, 1fr); padding-inline: .35rem; }
+}
 .case-columns .case-section { border-top: 1px solid var(--line); padding-top: 1.1rem; }
 .case-points { padding-inline-start: 1.15em; color: var(--muted); }
 .case-points li + li { margin-top: .55rem; }

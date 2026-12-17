@@ -220,8 +220,10 @@ for (const p of projects) {
     </section>` : ''}
     <dl class="project-facts"><div><dt>个人职责</dt><dd>${esc(p.role)}</dd></div></dl>
     ${p.contributions ? `<section class="case-section contributions" id="contributions">
-      <h2>我做了什么</h2>
-      <dl>${p.contributions.map(([title, detail]) => `<div><dt>${esc(title)}</dt><dd>${esc(detail)}</dd></div>`).join('')}</dl>
+      <h2>我独立完成的后台工作</h2>
+      <dl class="backend-metrics">${p.backendMetrics.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+      <dl class="backend-work">${p.contributions.map(([title, detail]) => `<div><dt>${esc(title)}</dt><dd>${esc(detail)}</dd></div>`).join('')}</dl>
+      <div class="backend-iteration"><h3>${esc(p.backendIteration[0])}</h3><p>${esc(p.backendIteration[1])}</p></div>
     </section>` : ''}
     ${design && (design.heading || p.category !== '行业调研') ? `<section class="case-section"><h2>${esc(designHeading)}</h2>${flowDiagram(design)}
       ${link(relative(from, note + '#design-rules'), `查看${rulesTitle}`, 'text-link')}</section>` : ''}
