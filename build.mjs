@@ -118,6 +118,7 @@ async function page(path, group, title, desc, body, media) {
   ${preview ? '<meta name="robots" content="noindex, nofollow">' : url ? `<link rel="canonical" href="${esc(url)}"><meta property="og:url" content="${esc(url)}">` : ''}
   ${metaImage ? `<meta property="og:image" content="${esc(metaImage)}">` : ''}
   <link rel="icon" href="${icon}" type="image/svg+xml">
+  <link rel="preload" href="${navHref('fonts/fusion-pixel-12px-sc.woff2')}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="${navHref('styles.css')}?v=${stylesheetVersion}">
   <script src="${navHref('site.js')}?v=${scriptVersion}" defer></script>
 </head>

@@ -41,14 +41,15 @@ h1, h2, h3, .home-entry strong, .flow-nodes strong, .case-points strong { font-f
 .topbar { min-height: var(--nav-height); display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
 .brand { display: inline-flex; align-items: center; gap: .8rem; white-space: nowrap; line-height: 1.35; }
 .brand-logo { width: 40px; height: 40px; flex: none; image-rendering: pixelated; }
+.topbar { font-family: var(--display); }
 .brand strong, .brand small { display: block; }
-.brand strong { font-size: 1rem; font-family: var(--display); font-weight: 400; }
+.brand strong { font-size: 1rem; font-weight: 400; }
 .brand small { color: var(--muted); font-size: .75rem; margin-top: .2rem; }
 .topbar nav { display: flex; align-items: stretch; align-self: stretch; gap: clamp(1rem, 3vw, 2.8rem); }
 .topbar nav a { display: grid; place-items: center; position: relative; min-height: 44px; color: var(--muted); font-size: .9rem; white-space: nowrap; }
 .topbar nav a:hover, .topbar nav a[aria-current] { color: var(--ink); }
 .topbar nav a[aria-current]::after { position: absolute; bottom: -2px; left: 50%; width: 1.35rem; height: 5px; background: var(--accent); content: ""; transform: translateX(-50%); clip-path: polygon(0 50%, 18% 50%, 18% 0, 82% 0, 82% 50%, 100% 50%, 100% 100%, 0 100%); }
-.eyebrow { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; color: var(--accent); font: 650 .8rem/1.5 var(--mono); letter-spacing: .10em; }
+.eyebrow { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; color: var(--accent); font: 400 .8rem/1.5 var(--display); letter-spacing: .10em; }
 .accent-rule { width: 6px; height: 6px; margin-inline-end: 12px; background: currentColor; box-shadow: 8px 0 0 #96b473, 16px 0 0 #657f60; }
 .eyebrow-divider { width: 3px; height: 3px; background: var(--muted); flex: 0 0 3px; }
 .home-hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .65fr); align-items: center; gap: clamp(1.5rem, 7vw, 7rem); padding-block: clamp(2.5rem, 5vw, 4.75rem); }
@@ -64,8 +65,8 @@ h1, h2, h3, .home-entry strong, .flow-nodes strong, .case-points strong { font-f
   pointer-events: none;
 }
 .hero-copy { container-type: inline-size; padding-block: .75rem; animation: enter 500ms ease-out both; }
-.hero-name { font: 700 clamp(1.5rem, 8cqw, 3rem)/1.25 var(--sans); letter-spacing: .04em; }
-.hero-name [lang="en"] { font: 700 clamp(1.05rem, 5.3cqw, 1.875rem)/1.25 var(--mono); letter-spacing: .07em; }
+.hero-name { font-size: clamp(1.5rem, 8cqw, 3rem); line-height: 1.25; letter-spacing: .04em; }
+.hero-name [lang="en"] { font-size: clamp(1.05rem, 5.3cqw, 1.875rem); line-height: 1.25; letter-spacing: .07em; }
 .hero-copy h1 { margin-block: 1.05rem 1.15rem; font-size: clamp(3.55rem, 5.6vw, 5.15rem); line-height: 1.11; letter-spacing: -.045em; text-shadow: 3px 3px 0 #455672; }
 .home-entry { display: grid; border: 2px solid var(--line); padding: 0 .7rem; background: var(--surface); box-shadow: 4px 4px 0 var(--shadow); }
 .home-entry a { min-height: 49px; display: grid; grid-template-columns: .65rem auto 1fr; align-items: center; gap: .55rem; padding: .5rem .3rem; border-bottom: 1px solid var(--line); transition: background-color 150ms, padding-inline 150ms; }
