@@ -23,12 +23,15 @@
   "cover": "media/donor-management/portrait-dashboard.png",
   "coverAlt": "妙搭捐赠人画像看板实机截图。上方是筛选与统计，下方是脱敏后的捐赠人画像示例。",
   "coverTop": true,
-  "galleryTitle": "系统设计图",
-  "captureLabel": "选自产品说明书，点击图片放大",
+  "galleryTitle": "前后台实机界面",
+  "captureLabel": "实机截图与录屏局部拼接，仅展示操作区域。点击可放大。",
   "gallery": [
-    ["media/donor-management/relations.png", "六张业务表如何关联到捐赠人主档"],
-    ["media/donor-management/review.png", "三级审核中的身份校验、状态更新与驳回处理"],
-    ["media/donor-management/access.png", "反馈页如何校验访问令牌并筛选可公开字段"]
+    ["media/donor-management/workbench.png", "内部工作台、资助录入与捐赠人台账"],
+    ["media/donor-management/console.png", "后台业务表、录入与待办审核入口"],
+    ["media/donor-management/feedback.png", "捐赠人反馈页的致谢与后续安排"],
+    ["media/donor-management/register.png", "新建捐赠人档案"],
+    ["media/donor-management/attachments.png", "上传活动素材并关联拜访与沟通记录"],
+    ["media/donor-management/handover.png", "交接确认与材料移交"]
   ],
   "sections": [
     ["机构的需求", [
