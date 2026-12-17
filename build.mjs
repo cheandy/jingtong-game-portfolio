@@ -77,7 +77,7 @@ const mainScreenImage = (from, p, className) =>
 const tags = p => `<ul class="tags" aria-label="项目标签">${p.tags.map(tag => `<li>${esc(tag)}</li>`).join('')}</ul>`;
 const status = p => `<span class="status${hasDemo(p) ? ' playable' : ''}">${esc(p.status)}</span>`;
 const header = (eyebrow, title, desc) =>
-  `<header class="page-intro"><p class="eyebrow">${esc(eyebrow)}</p><h1>${esc(title)}</h1><p class="lede">${esc(desc)}</p></header>`;
+  `<header class="page-intro"><p class="eyebrow">${esc(eyebrow)}</p><h1>${esc(title)}</h1>${desc ? `<p class="lede">${esc(desc)}</p>` : ''}</header>`;
 const playLink = (from, p, kind = 'primary') =>
   hasDemo(p) ? button(from, playPage(p), '开始试玩', kind) : '';
 
@@ -219,6 +219,10 @@ for (const p of projects) {
       ${mainScreenImage(from, p, 'main-interface-image')}
     </section>` : ''}
     <dl class="project-facts"><div><dt>个人职责</dt><dd>${esc(p.role)}</dd></div></dl>
+    ${p.contributions ? `<section class="case-section contributions" id="contributions">
+      <h2>我做了什么</h2>
+      <dl>${p.contributions.map(([title, detail]) => `<div><dt>${esc(title)}</dt><dd>${esc(detail)}</dd></div>`).join('')}</dl>
+    </section>` : ''}
     ${design && (design.heading || p.category !== '行业调研') ? `<section class="case-section"><h2>${esc(designHeading)}</h2>${flowDiagram(design)}
       ${link(relative(from, note + '#design-rules'), `查看${rulesTitle}`, 'text-link')}</section>` : ''}
     <div class="case-columns">${p.sections.map(([name, copy]) => `
@@ -336,7 +340,7 @@ await page('design/', 'design/', '策划档案', '浏览玩法循环、业务流
 
 const toolNames = names => names.map(name => `<span>${esc(name)}</span>`).join('、');
 await page('about/', 'about/', '关于', '周净同的教育背景、个人技能、AI 使用经验与近期游玩的游戏。', `
-  ${header(site.english, site.name, `求职方向为${site.roles.join('、')}。`)}
+  ${header(site.english, site.name)}
   <div class="about-layout">
     <div class="about-profile">
       <section><h2>教育背景</h2><p>${esc(site.background)}</p></section>

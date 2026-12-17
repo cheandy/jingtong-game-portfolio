@@ -143,6 +143,9 @@ h1, .section-heading h2, .card-info h3 { font-family: var(--display); font-weigh
 .case-section { margin-top: 2.1rem; }
 .case-section h2, .case-next h2, .about-layout h2, .player-notes h2 { font-size: clamp(1.3rem, 2vw, 1.65rem); letter-spacing: -.03em; margin-bottom: .55rem; }
 .case-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
+.contributions dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr)); gap: 1.5rem 2rem; margin-top: 1.25rem; }
+.contributions dt { border-left: 4px solid var(--accent); padding-left: .65rem; font-weight: 700; font-size: 1.1rem; line-height: 1.45; }
+.contributions dd { color: var(--muted); margin-top: .55rem; }
 .case-columns .case-section { border-top: 1px solid var(--line); padding-top: 1.1rem; }
 .case-points { padding-inline-start: 1.15em; color: var(--muted); }
 .case-points li + li { margin-top: .55rem; }
