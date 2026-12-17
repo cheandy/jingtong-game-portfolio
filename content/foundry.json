@@ -12,7 +12,6 @@
   "stack": "HTML、CSS、JavaScript · Node.js · SQLite",
   "cover": "media/foundry/board-20261127.webp",
   "coverAlt": "《游戏造物局》11 月 27 日构建的星海主界面，展示环形棋盘和新版卡面",
-  "captureLabel": "2026-11-27 构建实机",
   "mainScreenLabel": "游戏主界面",
   "sections": [
     ["掷骰走格", "签到或做任务可以领骰子。掷出几点就走几格，停下后可能开到宝箱、遇到事件，或接到一项新任务。"],

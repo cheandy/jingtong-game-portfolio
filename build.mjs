@@ -214,8 +214,7 @@ for (const p of projects) {
       ${mainScreen ? '' : `<div class="detail-visual">${art(from, p, true)}</div>`}
     </header>
     ${mainScreen ? `<section id="main-interface" class="main-interface" aria-labelledby="main-interface-title">
-      <div class="section-heading"><h2 id="main-interface-title">${esc(p.mainScreenLabel)}</h2>
-        <p class="source-note">${p.captureLabel ? `${esc(p.captureLabel)} · ` : ''}点击图片放大</p></div>
+      <div class="section-heading"><h2 id="main-interface-title">${esc(p.mainScreenLabel)}</h2></div>
       ${mainScreenImage(from, p, 'main-interface-image')}
     </section>` : ''}
     <dl class="project-facts"><div><dt>个人职责</dt><dd>${esc(p.role)}</dd></div></dl>
@@ -280,7 +279,7 @@ for (const p of projects) {
     await page(play, 'play/', d.title ?? p.title, p.summary, `
       <div class="player-page">
         ${link(relative(play, 'play/'), '返回试玩中心', 'back-link')}
-        <div class="player-heading"><div><p class="eyebrow">${esc(d.version ?? p.version)}</p><h1>${esc(d.title ?? p.title)}</h1></div>${status(p)}</div>
+        <div class="player-heading"><h1>${esc(d.title ?? p.title)}</h1>${status(p)}</div>
         <div class="player" data-player>
           <div class="player-toolbar"><span data-player-status aria-live="polite">浏览器试玩</span><div class="actions">
             <button class="button" type="button" data-reload>重新载入</button><button class="button primary" type="button" data-fullscreen>全屏体验</button>
@@ -323,7 +322,7 @@ for (const p of projects) {
 await page('play/', 'play/', '试玩中心', '在浏览器里体验作品集中的可玩游戏。', `
   ${header('PLAY', '试玩中心', '选择游戏，在浏览器中开始试玩。')}
   ${playable.length ? `<ul class="play-list">${playable.map(p => `<li>
-    <div><h2>${esc(p.title)}</h2><p>${esc(p.demo.version ?? p.version)}</p></div>
+    <h2>${esc(p.title)}</h2>
     <a class="button primary" href="${relative('play/', playPage(p))}" aria-label="开始试玩${esc(p.title)}">开始试玩</a>
   </li>`).join('')}</ul>` : '<p class="notice">当前没有可公开启动的浏览器 Demo。</p>'}`, featuredDemo?.cover);
 
