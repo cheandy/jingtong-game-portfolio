@@ -20,18 +20,17 @@
   ],
   "version": "结项交付版",
   "stack": "飞书多维表格 · 飞书审批 · 妙搭",
-  "cover": "media/donor-management/portrait-dashboard.png",
-  "coverAlt": "妙搭捐赠人画像看板实机截图。上方是筛选与统计，下方是脱敏后的捐赠人画像示例。",
+  "cover": "media/donor-management/dashboard.webp",
+  "coverAlt": "捐赠人维护工作台首页，展示业务入口、跟进名单与审核统计，业务数据已打码。",
   "coverTop": true,
   "galleryTitle": "前后台实机界面",
-  "captureLabel": "实机截图与录屏局部拼接，仅展示操作区域。点击可放大。",
+  "captureLabel": "业务数据已打码，点击可查看高清截图。",
   "gallery": [
-    ["media/donor-management/workbench.png", "内部工作台、资助录入与捐赠人台账"],
-    ["media/donor-management/console.png", "后台业务表、录入与待办审核入口"],
-    ["media/donor-management/feedback.png", "捐赠人反馈页的致谢与后续安排"],
-    ["media/donor-management/register.png", "新建捐赠人档案"],
-    ["media/donor-management/attachments.png", "上传活动素材并关联拜访与沟通记录"],
-    ["media/donor-management/handover.png", "交接确认与材料移交"]
+    ["media/donor-management/dashboard.webp", "维护工作台总览"],
+    ["media/donor-management/intake.webp", "录入台与捐赠人建档"],
+    ["media/donor-management/tasks.webp", "跟进待办与反馈审核"],
+    ["media/donor-management/ledger.webp", "捐赠人台账与画像生成入口"],
+    ["media/donor-management/base.webp", "飞书多维表格后台与自动化工作流"]
   ],
   "sections": [
     ["机构的需求", [

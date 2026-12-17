@@ -133,6 +133,7 @@ h1, .section-heading h2, .card-info h3 { font-family: var(--display); font-weigh
 .detail-hero .eyebrow { margin-bottom: .8rem; }
 .detail-visual { border: 2px solid var(--line); aspect-ratio: 1.55; overflow: hidden; box-shadow: 4px 4px 0 var(--shadow); }
 .detail-visual > * { height: 100%; object-fit: cover; }
+.detail-visual:has(img[src$="/donor-management/dashboard.webp"]) { aspect-ratio: auto; }
 .main-interface { margin-bottom: 1.8rem; }
 .main-interface .section-heading { margin-bottom: .75rem; }
 .main-interface-image { border: 1px solid var(--line); background: #101616; }
@@ -220,8 +221,11 @@ h1, .section-heading h2, .card-info h3 { font-family: var(--display); font-weigh
 .archive-captures a { display: block; border: 1px solid var(--line); background: var(--surface); }
 .archive-captures a:hover { border-color: var(--accent); }
 .archive-captures img { aspect-ratio: 16 / 10; object-fit: contain; }
-:is(.gallery, .archive-captures) img[src*="/media/donor-management/"] { background: white; }
-:is(.gallery, .archive-captures) figure:nth-child(n+4) img[src*="/media/donor-management/"] { aspect-ratio: 1 / 1; }
+:is(.gallery, .archive-captures) img[src*="/media/donor-management/"] { aspect-ratio: auto; }
+@media (min-width: 721px) {
+  :is(.gallery, .archive-captures):has(img[src*="/media/donor-management/"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :is(.gallery, .archive-captures) figure:has(img[src$="/donor-management/dashboard.webp"]) { grid-column: 1 / -1; }
+}
 .archive-captures figcaption { color: var(--muted); font-size: .88rem; margin-top: .4rem; }
 .archive-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.05rem; }
 .archive-card { background: var(--surface); border: 2px solid var(--line); box-shadow: 4px 4px 0 var(--shadow); }
