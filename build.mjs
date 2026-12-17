@@ -207,7 +207,7 @@ for (const p of projects) {
     ${link(relative(from, 'projects/'), '全部作品', 'back-link')}
     <header class="detail-hero${mainScreen ? ' detail-hero-screen' : ''}">
       <div><p class="eyebrow">${esc(p.english)}</p><div class="detail-status">${status(p)}<span>${esc(p.type)}</span></div>
-        <h1>${p.title.split('｜').map(part => `<span>${esc(part)}</span>`).join('｜')}</h1><p class="lede">${esc(p.summary)}</p>${awards(p)}
+        <h1>${p.title.split('｜').map(part => `<span>${esc(part)}</span>`).join(' ')}</h1><p class="lede">${esc(p.summary)}</p>${awards(p)}
         ${p.notice ? `<p class="notice">${esc(p.notice)}</p>` : ''}
         <div class="actions">${playLink(from, p)}${button(from, note, `阅读${archiveLabel}`)}${p.galleryTitle && projectGallery.length ? link('#project-gallery', '查看图集', 'button') : ''}</div>
       </div>

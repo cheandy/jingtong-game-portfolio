@@ -85,7 +85,7 @@ async def main():
             backend = page.locator("[data-catalog] .project-card:visible")
             assert await backend.count() == 1
             await backend.get_by_role("link", name="项目详情").click()
-            assert await page.get_by_role("heading", name="知更鸟｜捐赠人维护系统", exact=True).is_visible()
+            assert await page.get_by_role("heading", name="知更鸟 捐赠人维护系统", exact=True).is_visible()
             assert await page.locator(".detail-status .status").inner_text() == "已结项"
             assert await page.locator(".awards dt").all_text_contents() == ["团队", "个人"]
             assert await page.locator(".awards dd").all_text_contents() == ["最佳方案奖", "最善协同奖"]
