@@ -14,7 +14,6 @@
     ["游戏开发", "熟练使用 Godot、Unreal Engine（UE）和 Unity，有独立开发游戏的经历。"]
   ],
   "ai": {
-    "example": "scavenger",
     "intro": "做游戏时，我用对话式 AI 梳理玩法思路，用智能体辅助编程，也用生成工具制作图片、3D 模型和视频。",
     "categories": [
       { "name": "对话式 AI", "primary": ["ChatGPT", "DeepSeek", "Grok"], "tools": ["Gemini", "豆包", "通义千问"] },

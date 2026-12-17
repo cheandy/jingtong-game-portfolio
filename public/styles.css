@@ -233,7 +233,6 @@ h1, .section-heading h2, .card-info h3 { font-family: var(--display); font-weigh
 .about-layout { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); border-top: 1px solid var(--line); padding-block: 1.4rem 2rem; }
 .about-profile { display: grid; gap: 1.5rem; }
 .ai-profile { grid-area: 1 / 2 / 3 / 3; padding: clamp(1rem, 2.3vw, 2rem); border: 2px solid var(--line); background: var(--surface); box-shadow: 4px 4px var(--shadow); }
-.ai-profile .text-link { white-space: normal; font-size: .92rem; }
 .ai-tools { margin-block: 1rem .5rem; }
 .ai-tools > div { display: grid; grid-template-columns: 5.4rem 1fr; gap: .2rem .8rem; padding: .75rem 0; border-top: 1px solid var(--line); }
 .ai-tools dt { font-weight: 700; }

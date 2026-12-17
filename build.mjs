@@ -346,7 +346,6 @@ await page('about/', 'about/', '关于', '周净同的教育背景、个人技�
         </div>`).join('')}
         <div class="subscriptions"><dt>每月订阅</dt><dd>${toolNames(site.ai.subscriptions)}</dd></div>
       </dl>
-      ${link(relative('about/', projectPage(byId.get(site.ai.example))), `AI 辅助美术与编程 ·《${byId.get(site.ai.example).title}》`, 'text-link')}
     </section>
     <section><h2>最近在玩</h2>
       <dl class="play-history">${site.gamesPlayed.map(([name, hours, duration]) => `<div>
