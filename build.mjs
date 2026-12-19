@@ -166,7 +166,7 @@ const homeEntries = [
   ['projects/', '全部作品', `${projects.length} 个项目`],
   ['play/', '在线试玩', `${playable.length} 个浏览器 Demo`],
   ['design/', '策划档案', `${projects.length} 份设计案例`],
-  ['about/', '关于我', '个人技能与 AI 使用'],
+  ['about/', '关于我', '个人技能'],
 ];
 await page('', '', '首页', site.description, `
   <section class="home-hero" aria-labelledby="hero-title">
@@ -357,10 +357,12 @@ await page('about/', 'about/', '关于', '周净同的教育背景、个人技�
         <div class="subscriptions"><dt>每月订阅</dt><dd>${toolNames(site.ai.subscriptions)}</dd></div>
       </dl>
     </section>
-    <section><h2>最近在玩</h2>
-      <dl class="play-history">${site.gamesPlayed.map(([name, hours, duration]) => `<div>
-        <dt>${esc(name)}</dt><dd>${esc(hours)}<span>${esc(duration)}</span></dd>
-      </div>`).join('')}</dl>
+    <section class="game-experience"><h2>游戏经历（近期在玩）</h2>
+      ${site.gamesPlayed.map(({category, games}) => `<h3>${esc(category)}</h3>
+        <dl class="play-history">${games.map(([name, duration, ...milestones]) => `<div>
+          <dt>${esc(name)}</dt><dd>${esc(duration)}</dd>
+          ${milestones.length ? `<dd class="milestones">${esc(milestones.join('、'))}</dd>` : ''}
+        </div>`).join('')}</dl>`).join('')}
       <p class="play-notes">${esc(site.playNotes)}</p>
     </section>
   </div>
