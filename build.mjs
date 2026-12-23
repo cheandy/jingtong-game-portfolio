@@ -56,6 +56,8 @@ const hasDemo = p => Boolean(exists(p.demo?.file));
 const projectPage = p => `projects/${p.id}/`;
 const playPage = p => `play/${p.id}/`;
 const notePage = p => `design/${p.id}/`;
+const planPage = p => `${notePage(p)}plan/`;
+const sheetPage = (p, index = 0) => `${notePage(p)}config/${index ? (index + 1) + '/' : ''}`;
 const nav = [
   ['', '首页'], ['projects/', '作品'], ['play/', '试玩'], ['design/', '策划档案'], ['about/', '关于']
 ];
@@ -80,6 +82,88 @@ const header = (eyebrow, title, desc) =>
   `<header class="page-intro"><p class="eyebrow">${esc(eyebrow)}</p><h1>${esc(title)}</h1>${desc ? `<p class="lede">${esc(desc)}</p>` : ''}</header>`;
 const playLink = (from, p, kind = 'primary') =>
   hasDemo(p) ? button(from, playPage(p), '开始试玩', kind) : '';
+
+function documentLinks(from, p) {
+  if (!p.archive.plan) return '';
+  return `<div class="document-links">
+    ${link(relative(from, planPage(p)), '查看完整策划案', 'text-link')}
+    ${link(relative(from, sheetPage(p)), '查看数值配置表', 'text-link')}
+  </div>`;
+}
+
+function sheetTable(sheet) {
+  const widths = sheet.columns.map((label, i) => {
+    const longest = Math.max(label.length, ...sheet.rows.map(row => row[i]?.length || 0));
+    return Math.min(i ? 26 : 10, Math.max(5, longest + 1));
+  });
+  const rowHtml = row => row.map(cell => typeof cell === 'string'
+    ? `<td>${esc(cell)}</td>`
+    : `<td colspan="${cell.span}">${esc(cell.text)}</td>`).join('');
+  return `<div class="sheet-scroll" tabindex="0" role="region" aria-label="${esc(sheet.name)}">
+    <table aria-label="${esc(sheet.name)}">
+      <thead><tr>${sheet.columns.map((label, i) => `<th scope="col" style="--col-width:${widths[i]}rem">${esc(label)}</th>`).join('')}</tr></thead>
+      <tbody>${sheet.rows.map(row => `<tr>${rowHtml(row)}</tr>`).join('')}</tbody>
+    </table>
+    <p hidden data-empty>没有匹配的行，请更换关键词。</p>
+  </div>`;
+}
+
+async function documentPages(p) {
+  const {pages, sections} = p.archive.plan;
+  const plan = planPage(p);
+  const folder = `media/${p.id}/plan`;
+  const images = Array.from({length: pages}, (_, i) => `${folder}/${i + 1}.webp`);
+  const pdf = `${folder}/plan.pdf`;
+  for (const file of [pdf, ...images]) {
+    if (!exists(file)) throw new Error(`Missing plan asset: ${file}`);
+  }
+  const back = from => link(relative(from, notePage(p)), `${p.title} · 策划档案`, 'back-link');
+  await page(plan, 'design/', `${p.title} · 完整策划案`, p.archive.summary, `
+    ${back(plan)}
+    <div class="reader-heading">
+      <h1>完整策划案</h1>
+      <div class="actions">
+        ${button(plan, pdf, `打开 PDF · ${pages} 页`, 'primary')}
+        ${button(plan, sheetPage(p), '查看数值配置表')}
+      </div>
+    </div>
+    <div class="plan-reader">
+      <nav class="plan-index" aria-label="策划案目录">
+        ${[['封面', 1], ['目录', 2], ...sections].map(([label, n]) =>
+          `<a href="#page-${n}"><span>${String(n).padStart(2, '0')}</span>${esc(label)}</a>`).join('')}
+      </nav>
+      <div class="plan-pages">
+        ${images.map((file, i) => `<a id="page-${i + 1}" href="${relative(plan, pdf)}#page=${i + 1}" title="在 PDF 中查看第 ${i + 1} 页">
+          ${image(plan, file, `${p.title}策划案，第 ${i + 1} 页，共 ${pages} 页`, i === 0)}
+        </a>`).join('')}
+        ${link('#main', '回到目录', 'text-link')}
+      </div>
+    </div>`, p.cover);
+
+  const sheets = await json(`content/${p.id}-sheets.json`);
+  for (const [index, sheet] of sheets.entries()) {
+    const from = sheetPage(p, index);
+    await page(from, 'design/', `${p.title} · ${sheet.name}`, `${p.title}数值配置表`, `
+      ${back(from)}
+      <div class="reader-heading">
+        <h1>数值配置表</h1>
+        ${link(relative(from, plan), '查看完整策划案', 'text-link')}
+      </div>
+      <nav class="sheet-tabs" aria-label="工作表">
+        ${sheets.map(({name}, i) => `<a href="${relative(from, sheetPage(p, i))}"${i === index ? ' aria-current="page"' : ''}>${esc(name.split('（')[0])}</a>`).join('')}
+      </nav>
+      <section class="sheet-view">
+        <div class="sheet-tools">
+          <h2>${esc(sheet.name)}</h2>
+          <span role="status">${sheet.rows.length} 行</span>
+          <input type="search" placeholder="搜索当前工作表" aria-label="搜索当前工作表" hidden>
+        </div>
+        ${sheet.title ? `<p>${esc(sheet.title)}</p>` : ''}
+        <p data-scroll-hint hidden>左右滚动可查看更多列 →</p>
+        ${sheetTable(sheet)}
+      </section>`, p.cover);
+  }
+}
 
 function flowDiagram(design, compact = false) {
   const steps = design.steps.map(([name, copy], index) => `<li>
@@ -204,6 +288,7 @@ for (const p of projects) {
   const rulesTitle = design?.rulesTitle ?? '规则与系统关系';
   const archiveLabel = a.label ?? '策划档案';
   const note = notePage(p);
+  if (a.plan) await documentPages(p);
   await page(from, 'projects/', p.title, p.summary, `
     ${link(relative(from, 'projects/'), '全部作品', 'back-link')}
     <header class="detail-hero${mainScreen ? ' detail-hero-screen' : ''}">
@@ -211,6 +296,7 @@ for (const p of projects) {
         <h1>${p.title.split('｜').map(part => `<span>${esc(part)}</span>`).join(' ')}</h1><p class="lede">${esc(p.summary)}</p>${awards(p)}
         ${p.notice ? `<p class="notice">${esc(p.notice)}</p>` : ''}
         <div class="actions">${playLink(from, p)}${button(from, note, `阅读${archiveLabel}`)}${p.galleryTitle && projectGallery.length ? link('#project-gallery', '查看图集', 'button') : ''}</div>
+        ${documentLinks(from, p)}
       </div>
       ${mainScreen ? '' : `<div class="detail-visual">${art(from, p, true)}</div>`}
     </header>
@@ -247,6 +333,7 @@ for (const p of projects) {
     ${link(relative(note, 'design/'), '全部策划档案', 'back-link')}
     <div class="reading-layout"><article>
       ${header(a.kind, a.title, a.summary)}${awards(p)}
+      ${documentLinks(note, p)}
       ${p.notice ? `<p class="notice">${esc(p.notice)}</p>` : ''}
       ${design ? `<section id="design-flow" class="archive-section">
         <h2>${esc(designHeading)}</h2><p>${esc(design.core)}</p>

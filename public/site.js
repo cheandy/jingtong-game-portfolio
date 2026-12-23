@@ -1,3 +1,35 @@
+const sheetView = document.querySelector('.sheet-view');
+if (sheetView) {
+  const search = sheetView.querySelector('input');
+  const count = sheetView.querySelector('[role="status"]');
+  const region = sheetView.querySelector('.sheet-scroll');
+  const hint = sheetView.querySelector('[data-scroll-hint]');
+  const updateHint = () => { hint.hidden = region.scrollWidth <= region.clientWidth + 1; };
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(updateHint);
+    observer.observe(region);
+    observer.observe(region.querySelector('table'));
+  }
+  updateHint();
+  const rows = Array.from(region.querySelectorAll('tbody tr'), row => ({
+    row, text: Array.from(row.cells, cell => cell.textContent).join(' ').toLowerCase()
+  }));
+  function filterRows() {
+    const query = search.value.trim().toLowerCase();
+    let matches = 0;
+    for (const {row, text} of rows) {
+      row.hidden = !text.includes(query);
+      if (!row.hidden) matches++;
+    }
+    count.textContent = query ? `${matches} / ${rows.length} 行` : `${rows.length} 行`;
+    region.querySelector('[data-empty]').hidden = matches !== 0;
+    region.scrollTop = 0;
+  }
+  search.hidden = false;
+  search.addEventListener('input', filterRows);
+  if (search.value) filterRows();
+}
+
 const filterBar = document.querySelector('[data-filters]');
 
 if (filterBar) {

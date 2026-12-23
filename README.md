@@ -23,6 +23,10 @@ node serve.mjs
 
 ## 策划档案图解
 
+《游戏造物局》和《将军！星际棋战》在项目详情和策划档案中提供全文与配置表。`archive.plan` 指定总页数和章节页码，`public/media/<id>/plan/` 下的 `plan.pdf` 与从 1 开始编号的 WebP 页图均来自同一份匿名 PDF。替换时先清除人员署名、私有链接、提取码及文档元数据，再从公开版生成页图。
+
+配置表从 Excel 生成静态只读页面。安装 openpyxl 后，用 `python tools/import-sheets.py <id> <工作簿路径>` 更新 `content/<id>-sheets.json`，核对公开字段后运行 `node build.mjs`。导入读取已保存的公式结果，支持这两份数据中的水平合并单元格。原始工作簿留在站点目录外。
+
 `archive.design.core` 描述核心玩法。`flowTitle` 和 `steps` 生成节点与方向连接，`feedback` 说明循环如何返回上一步或重新开启。`rules` 各行由系统名、玩家决策和规则结果组成。实机对照使用同一项目中获准发布的 `gallery` 截图。
 
 ## 更新《星际棋战》试玩
